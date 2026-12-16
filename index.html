@@ -178,7 +178,14 @@ const DEF_HOSP=[
  {n:"남산안과의원",a:"부산 금정구 중앙대로 1941 (구서동)",t:"",d:["안과"],x:"",km:1.2}
 ];
 let HOSP=DEF_HOSP.map(h=>Object.assign({},h)),HDATE="2026-12-17";
-function normH(h){h=h||{};return{n:String(h.n||"").slice(0,60),a:String(h.a||"").slice(0,120),t:String(h.t||"").slice(0,20),d:(Array.isArray(h.d)?h.d.map(String):[]).slice(0,5),x:String(h.x||"").slice(0,60),km:Math.max(0,Number(h.km)||0)}}
+function normH(h){h=h||{};return{n:String(h.n||"").slice(0,60),a:String(h.a||"").slice(0,120),t:String(h.t||"").slice(0,20),d:(Array.isArray(h.d)?h.d.map(String):[]).slice(0,5),x:String(h.x||"").slice(0,60),km:Math.max(0,Number(h.km)||0),lat:Number(h.lat)||0,lng:Number(h.lng)||0}}
+/* ---- 학교 → 병원 길 안내 (카카오맵, 좌표 필요) ---- */
+let MAPK="",SCH={lat:0,lng:0},KK=null;
+const kname=s=>String(s||"").replace(/[,/]/g," ").trim();
+const routeHref=h=>(SCH.lat&&h.lat)?"https://map.kakao.com/link/from/"+encodeURIComponent("브니엘고등학교")+","+SCH.lat+","+SCH.lng+"/to/"+encodeURIComponent(kname(h.n))+","+h.lat+","+h.lng:"";
+function goBtns(h){const r=routeHref(h);return r?'<a class="btn" href="'+r+'" target="_blank" rel="noopener">'+ic("map-pin")+' 학교 → 여기 길 안내</a>':'<a class="btn ghost" href="'+mapHref(h)+'" target="_blank" rel="noopener">'+ic("map-pin")+' 지도에서 위치 보기</a>'}
+function loadKakao(key){if(KK)return Promise.resolve(KK);return new Promise((ok,no)=>{const s=document.createElement("script");s.src="https://dapi.kakao.com/v2/maps/sdk.js?appkey="+encodeURIComponent(key)+"&autoload=false&libraries=services";s.onload=()=>{try{window.kakao.maps.load(()=>{KK=window.kakao;ok(KK)})}catch(e){no(e)}};s.onerror=()=>no(new Error("load"));document.head.appendChild(s)})}
+function geocode(addr){return new Promise(ok=>{try{new KK.maps.services.Geocoder().addressSearch(addr,(r,st)=>{ok(st===KK.maps.services.Status.OK&&r&&r[0]?{lat:+(+r[0].y).toFixed(6),lng:+(+r[0].x).toFixed(6)}:null)})}catch(e){ok(null)}})}
 const ER_LIST=()=>HOSP.filter(h=>h.d.includes("응급실"));
 /* ---- 증상별 진료과와 근처 병원 (테스트용, 공개 자료 기준 2026-12-17) ---- */
 const DEPT={"두통":"내과","어지러움":"내과","타박상(부딪힘)":"정형외과","상처(긁힘·베임)":"외과","코피":"이비인후과","눈 불편함(충혈·이물감)":"안과","콧물·코막힘":"이비인후과","귀 통증":"이비인후과","치통·입 안 상처":"치과","목 아픔(인후통)":"이비인후과","기침":"이비인후과","결림·근육통":"정형외과","가슴 통증·답답함":"내과","복통":"내과","메스꺼움·구토":"내과","설사":"내과","허리 통증":"정형외과","삠(염좌)":"정형외과","골절 의심":"정형외과","끼임":"정형외과","화상":"외과","물집·피부 염증":"피부과","가려움·두드러기":"피부과","발열·오한":"내과","몸살·피로":"내과","기타":"내과"};
@@ -186,7 +193,7 @@ const DWHY={"내과":"열, 배, 머리, 몸살처럼 몸 안쪽이 아플 때 �
 const moreHref=dp=>"https://map.kakao.com/link/search/"+encodeURIComponent("구서동 "+dp);
 function clinicBlock(sym){const dp=DEPT[sym];if(!dp)return "";const l=HOSP.filter(c=>c.d.includes(dp)).sort((a,b)=>(a.km||99)-(b.km||99));
  return '<div class="card" style="text-align:left;margin-top:18px"><h3 style="display:flex;align-items:center;gap:8px;margin:0 0 4px">'+ic("building-hospital")+' 병원에 간다면: <span class="tag" style="font-size:15px">'+esc(dp)+'</span></h3><p class="note" style="margin:0 0 10px">'+esc(DWHY[dp]||"")+' 병원은 선생님·보호자와 상의하고, 가기 전에 전화로 진료 시간을 확인해요.</p>'+
- (l.length?l.map(c=>'<div style="border-top:1px solid var(--bd);padding:10px 0"><b>'+esc(c.n)+'</b>'+(c.x?' <span class="note">· '+esc(c.x)+'</span>':'')+'<br><span class="note">'+ic("map-pin")+' '+esc(c.a)+(c.km?' · 학교에서 약 '+c.km+'km':'')+(c.t?' · '+ic("phone")+' '+esc(c.t):'')+'</span><div class="row" style="margin-top:6px"><a class="btn ghost" style="min-height:40px;padding:8px 14px" href="'+mapHref(c)+'" target="_blank" rel="noopener">'+ic("map-pin")+' 길찾기</a></div></div>').join(""):'<p class="note">아직 등록된 병원이 없어요. 아래 지도에서 찾아봐요.</p>')+
+ (l.length?l.map(c=>'<div style="border-top:1px solid var(--bd);padding:10px 0"><b>'+esc(c.n)+'</b>'+(c.x?' <span class="note">· '+esc(c.x)+'</span>':'')+'<br><span class="note">'+ic("map-pin")+' '+esc(c.a)+(c.km?' · 학교에서 약 '+c.km+'km':'')+(c.t?' · '+ic("phone")+' '+esc(c.t):'')+'</span><div class="row" style="margin-top:6px">'+goBtns(c)+'</div></div>').join(""):'<p class="note">아직 등록된 병원이 없어요. 아래 지도에서 찾아봐요.</p>')+
  '<div class="row" style="border-top:1px solid var(--bd);padding-top:10px"><a class="btn text" href="'+moreHref(dp)+'" target="_blank" rel="noopener">'+ic("external-link")+' 지도에서 근처 '+esc(dp)+' 더 찾기</a></div><p class="note" style="margin:4px 0 0">병원 정보 확인일 '+esc(HDATE)+' · 진료 시간은 바뀔 수 있어요.</p></div>'}
 const telHref=t=>"tel:"+t.replace(/[^0-9]/g,"");
 /* 길찾기: 카카오맵은 '이름+주소'를 함께 넣으면 못 찾는 경우가 많아서 도로명 주소만으로 검색해요 (괄호·층수 제거) */
@@ -194,9 +201,9 @@ const cleanAddr=a=>String(a||"").replace(/\s*\(.*?\)/g,"").replace(/,.*$/,"").re
 const mapHref=h=>"https://map.kakao.com/link/search/"+encodeURIComponent(cleanAddr(h.a)||h.n);
 const TABS=[["alert","알림"],["list","방문 목록"],["stat","통계"],["new","새 기록"],["set","설정"]];
 let MEDS=["진통제(예시)","소화제(예시)","파스·연고(예시)","소독·밴드류(예시)"];
-let APP=null,MSG=null,PUSH={url:"",vapid:""},PTC=0,unP=null,unT=null,unH=null,F=null,AU=null,DB=null,ME=null,ISADM=false,LINK="wait",firstAuth=true;
+let APP=null,MSG=null,PUSH={url:"",vapid:""},PTC=0,unP=null,unT=null,unH=null,unMp=null,F=null,AU=null,DB=null,ME=null,ISADM=false,LINK="wait",firstAuth=true;
 let VA=[],VM=[],PL=[],V=[],NM={},RC=0,seenA={},primedA=false,unA=[],unM=null,unC=null,ldT=null,tmr=null,AC=null;
-const S={mode:"stu",step:"id",pi:-1,pt:"",sym:"",md:[],fl:[],kp:"",sid:"",sx:[],tab:"alert",id:"",s:"",p:"",x:[],r:"",m:"",flt:"",nm:false,toast:"",wait:"",err:"",slow:false,flash:0,cf:false,busy:false,rmsg:"",pmsg:"",lv:0,tri:[],hd:[],hmsg:"",hdc:-1,hrc:false};
+const S={mode:"stu",step:"id",pi:-1,pt:"",sym:"",md:[],fl:[],kp:"",sid:"",sx:[],tab:"alert",id:"",s:"",p:"",x:[],r:"",m:"",flt:"",nm:false,toast:"",wait:"",err:"",slow:false,flash:0,cf:false,busy:false,rmsg:"",pmsg:"",lv:0,tri:[],hd:[],hmsg:"",hdc:-1,hrc:false,mmsg:""};
 const $=i=>document.getElementById(i);
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const ic=n=>'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ICONS[n]||"")+'</svg>';
@@ -254,6 +261,7 @@ function listenMine(){if(unM)unM();
   VM=nv;merge();paint()},e=>werr(e));
  if(!unC)unC=F.onSnapshot(F.doc(DB,"cfg","meds"),s=>{if(s.exists()){MEDS=arr((s.data()||{}).list);paint()}},()=>{});
  if(!unP)unP=F.onSnapshot(F.doc(DB,"cfg","push"),s=>{const d=s.exists()?(s.data()||{}):{};PUSH={url:String(d.url||""),vapid:String(d.vapid||"")};paint()},()=>{});
+ if(!unMp)unMp=F.onSnapshot(F.doc(DB,"cfg","map"),s=>{const d=s.exists()?(s.data()||{}):{};MAPK=String(d.key||"");SCH={lat:Number(d.slat)||0,lng:Number(d.slng)||0};paint()},()=>{});
  if(!unH)unH=F.onSnapshot(F.doc(DB,"cfg","hosp"),s=>{if(s.exists()){const d=s.data()||{};if(Array.isArray(d.list)){HOSP=d.list.map(normH).filter(h=>h.n&&h.d.length);HDATE=String(d.date||HDATE)}}paint()},()=>{})}
 function listenAdmin(){unA.forEach(f=>f());unA=[];VA=[];primedA=false;seenA={};
  if(!ISADM){merge();return}
@@ -271,7 +279,7 @@ async function connect(){
  }catch(e){LINK="err";S.err="Firebase를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.";paint();return}
  ldT=setTimeout(()=>{if(LINK!=="live"){S.slow=true;paint()}},10000);
  F.onAuthStateChanged(AU,u=>{
-  if(!u){unA.forEach(f=>f());unA=[];if(unM){unM();unM=null}if(unC){unC();unC=null}if(unP){unP();unP=null}if(unH){unH();unH=null}VA=[];VM=[];ISADM=false;merge();
+  if(!u){unA.forEach(f=>f());unA=[];if(unM){unM();unM=null}if(unC){unC();unC=null}if(unP){unP();unP=null}if(unH){unH();unH=null}if(unMp){unMp();unMp=null}VA=[];VM=[];ISADM=false;merge();
    LINK="wait";ME=null;F.signInAnonymously(AU).catch(e=>{LINK="err";S.err=errMsg(e);paint()});paint();return}
   ME=u;ISADM=!!(u.email&&ADMINS.includes(u.email.toLowerCase()));LINK="live";clearTimeout(ldT);S.slow=false;
   if(u.email&&!ISADM){F.signOut(AU);S.toast="관리자 목록에 없는 계정이에요.";render();return}
@@ -322,7 +330,7 @@ new(){return '<div class="card"><h2>1. 학생 찾기</h2><input type="text" id="
  '<div class="card"><h2>2. 부위</h2>'+chips(PN,S.p,"p")+'<h2 style="margin-top:14px">3. 증상</h2>'+chips(SY,S.s,"s")+'</div>'+
  '<div class="card"><h2>4. 처치 <span class="note">(해당하는 것 모두)</span></h2>'+chips(TEACH,S.x,"x",1)+'</div>'+
  '<div class="card"><h2>5. 결과</h2>'+chips(RS,S.r,"r")+'<h3 style="margin-top:14px">메모 <span class="note">(꼭 필요한 내용만 짧게)</span></h3><textarea id="memo" rows="2">'+esc(S.m)+'</textarea><div class="row"><button class="btn" data-act="save">저장</button><span class="note">'+esc(S.toast)+'</span></div></div>'},
-set(){return hospAdmin()+'<div class="card"><h2>푸시 알림</h2><p>알림 받는 기기: <b>'+PTC+'대</b>'+(pushOn()?' · 이 기기 등록됨':'')+'</p><p class="note">Cloudflare 알림 서버 주소와 Firebase 웹 푸시 키를 저장하면, 학생 요청이 올 때 등록된 기기로 알림이 가요. 알림 내용에는 이름 없이 학년·반·부위·증상만 들어가요.</p><input type="text" id="purl" placeholder="알림 서버 주소 (https://….workers.dev)" value="'+esc(PUSH.url)+'" style="margin-bottom:8px"><input type="text" id="pvap" placeholder="웹 푸시 키 (Firebase 웹 푸시 인증서의 키 쌍)" value="'+esc(PUSH.vapid)+'"><div class="row"><button class="btn" data-act="psave">저장</button><button class="btn ghost" data-act="pon">이 기기로 알림 받기</button><button class="btn ghost" data-act="ptest">테스트 알림 보내기</button></div><p class="note">'+esc(S.pmsg)+'</p></div>'+
+set(){return hospAdmin()+mapAdmin()+'<div class="card"><h2>푸시 알림</h2><p>알림 받는 기기: <b>'+PTC+'대</b>'+(pushOn()?' · 이 기기 등록됨':'')+'</p><p class="note">Cloudflare 알림 서버 주소와 Firebase 웹 푸시 키를 저장하면, 학생 요청이 올 때 등록된 기기로 알림이 가요. 알림 내용에는 이름 없이 학년·반·부위·증상만 들어가요.</p><input type="text" id="purl" placeholder="알림 서버 주소 (https://….workers.dev)" value="'+esc(PUSH.url)+'" style="margin-bottom:8px"><input type="text" id="pvap" placeholder="웹 푸시 키 (Firebase 웹 푸시 인증서의 키 쌍)" value="'+esc(PUSH.vapid)+'"><div class="row"><button class="btn" data-act="psave">저장</button><button class="btn ghost" data-act="pon">이 기기로 알림 받기</button><button class="btn ghost" data-act="ptest">테스트 알림 보내기</button></div><p class="note">'+esc(S.pmsg)+'</p></div>'+
  '<div class="card"><h2>명렬표</h2><p>지금 등록된 학생: <b>'+RC+'명</b></p><p class="note">"학번,이름" 형식의 CSV 파일을 올리면 서버에 저장돼요. 같은 학번은 새 이름으로 덮어써요. 명렬표는 이 페이지 코드에 들어 있지 않아서, 로그인한 관리자만 전체를 볼 수 있어요.</p><input type="file" id="rfile" accept=".csv,text/csv,text/plain"><p class="note">'+esc(S.rmsg||"")+'</p></div>'+
  '<div class="card"><h2>학생이 요청할 수 있는 약 목록</h2><p class="note">학교가 승인한 항목만 한 줄에 하나씩 적어요. 약의 양(용량)은 앱에 적지 않아요. 아래는 예시이니 학교 목록으로 바꿔 주세요.</p><textarea id="medl" rows="6">'+esc(MEDS.join("\n"))+'</textarea><div class="row"><button class="btn" data-act="medsave">저장</button><span class="note">'+esc(S.toast)+'</span></div></div>'+errP()}
 };
@@ -334,12 +342,26 @@ function hospAdmin(){
  '<h3 style="margin-top:16px">병원 추가</h3><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px"><input type="text" id="hn" placeholder="병원 이름 (예: 단골병원)" maxlength="60"><input type="text" id="ha" placeholder="주소 (예: 부산 금정구 중앙대로 1829)" maxlength="120"><input type="text" id="ht" placeholder="전화번호 (선택)" maxlength="20"><input type="text" id="hk" placeholder="학교에서 거리 km (선택, 예: 1.5)" inputmode="decimal" maxlength="5"><input type="text" id="hx" placeholder="한 줄 메모 (선택, 예: 야간 진료)" maxlength="60"></div>'+
  '<p class="note" style="margin:10px 0 4px">진료과 (여러 개 고를 수 있어요. 응급실이면 "응급실"을 골라요)</p><div class="chips">'+HDEPTS.map((x,i)=>'<button class="chip'+(S.hd.indexOf(x)>-1?" on":"")+'" data-hdp="'+i+'">'+esc(x)+'</button>').join("")+'</div>'+
  '<div class="row"><button class="btn" data-act="hadd">추가</button>'+(S.hrc?'<span class="note">처음 목록으로 바꿀까요?</span><button class="btn red" data-act="hresetyes">되돌리기</button><button class="btn ghost" data-act="hresetno">취소</button>':'<button class="btn ghost" data-act="hreset">처음 목록으로 되돌리기</button>')+'<span class="note">'+esc(S.hmsg||"")+'</span></div></div>'}
+function mapAdmin(){const n=HOSP.length,c=HOSP.filter(h=>h.lat).length;
+ return '<div class="card"><h2>학교 → 병원 길 안내 (카카오맵)</h2><p class="note">카카오맵 JavaScript 키를 저장하고 "좌표 채우기"를 누르면, 학교와 병원 주소를 좌표로 바꿔 저장해요. 그러면 학생 화면의 병원마다 "학교 → 여기 길 안내" 버튼이 생겨요.</p>'+
+ '<p>학교 좌표: <b>'+(SCH.lat?'있음':'없음')+'</b> · 병원 좌표: <b>'+c+' / '+n+'곳</b></p>'+
+ '<input type="text" id="mk" placeholder="카카오맵 JavaScript 키" value="'+esc(MAPK)+'" autocomplete="off"><div class="row"><button class="btn ghost" data-act="mksave">키 저장</button><button class="btn" data-act="mfill">좌표 채우기</button><span class="note">'+esc(S.mmsg||"")+'</span></div></div>'}
+async function fillCoords(all){
+ if(!MAPK){S.mmsg="먼저 카카오맵 JavaScript 키를 저장해 주세요.";paint();return}
+ S.mmsg="카카오맵을 불러오는 중…";paint();
+ try{await loadKakao(MAPK)}catch(e){S.mmsg="카카오맵을 불러오지 못했어요. 키, 'JavaScript SDK 도메인' 등록, '카카오맵 사용 설정'을 확인해 주세요.";paint();return}
+ const sc=await geocode("부산광역시 금정구 체육공원로 154");
+ if(!sc){S.mmsg="학교 주소를 좌표로 바꾸지 못했어요. 키 설정을 확인해 주세요.";paint();return}
+ SCH=sc;const fail=[];let done=0;
+ for(const h of HOSP){if(h.lat&&!all)continue;const g=await geocode(cleanAddr(h.a));if(g){h.lat=g.lat;h.lng=g.lng;done++}else fail.push(h.n)}
+ try{await F.setDoc(F.doc(DB,"cfg","map"),{key:MAPK,slat:SCH.lat,slng:SCH.lng});HDATE=today();await F.setDoc(F.doc(DB,"cfg","hosp"),{list:HOSP,date:HDATE})}catch(e){werr(e);return}
+ S.mmsg="좌표를 채웠어요: 학교 + 병원 "+done+"곳."+(fail.length?" 못 찾은 곳: "+fail.join(", ")+" (주소를 도로명으로 고쳐 다시 추가해 주세요)":"");paint()}
 function saveHosp(msg){HDATE=today();F.setDoc(F.doc(DB,"cfg","hosp"),{list:HOSP,date:HDATE}).then(()=>{S.hmsg=msg;paint()},werr)}
 
 /* ---- 학생(키오스크) 화면 ---- */
 function medView(){return '<p class="crumb">'+esc(S.pt)+' · '+esc(S.sym)+'</p><h2 class="c">어떤 약이 필요해요?</h2><p class="note c">선생님이 확인하고 승인하면 선생님께 직접 받아요. 약의 양은 선생님이 알려줘요.</p><div class="chips" style="justify-content:center">'+(MEDS.length?MEDS.map((x,i)=>'<button class="chip'+(S.md.indexOf(x)>-1?" on":"")+'" data-md="'+i+'">'+esc(x)+'</button>').join(""):'<span class="note">등록된 약이 없어요. 선생님께 직접 말해요.</span>')+'</div><h3 class="c" style="margin-top:18px">선생님이 알아야 해요 (꼭 골라요)</h3><div class="chips" style="justify-content:center">'+FLX.map((x,i)=>'<button class="chip'+(S.fl.indexOf(x)>-1?" on":"")+'" data-fl="'+i+'">'+esc(x)+'</button>').join("")+'</div><p class="note c">숨쉬기 힘들거나 정신이 흐릿하면 약이 아니라 응급이에요. 아래 빨간 버튼을 눌러요.</p><div class="row" style="justify-content:center"><button class="btn" data-act="medsend">선생님께 요청 보내기</button></div><p class="note c">'+esc(S.toast)+'</p>'+backBtn()}
 function myView(){return '<h2 class="c">'+esc(nm(S.sid))+' 학생의 오늘 요청</h2>'+myReq(S.sid).slice(-5).reverse().map(v=>'<div class="card">'+tag(v.kind)+' '+(what(v)?what(v)+' ':'')+(v.med?'· '+esc(v.med.join(", "))+' ':'')+'<span class="note">'+esc(v.t.slice(11,16))+'</span> '+pill(v)+'<p style="margin:6px 0">'+esc(v.msg||"아직 선생님이 확인 중이에요.")+(v.tm?'<br>선생님 메시지: '+esc(v.tm):'')+'</p></div>').join("")+'<div class="row" style="justify-content:center"><button class="btn" data-act="newsym">새로 아파요</button></div>'}
-function erCards(){const l=ER_LIST();if(!l.length)return '<p class="note c">등록된 응급실이 없어요. 선생님께 바로 알리거나 119에 전화해요.</p>';return l.slice().sort((a,b)=>(a.km||99)-(b.km||99)).map((h,i)=>'<div class="card" style="margin:10px 0;text-align:left"><div class="row" style="margin:0;align-items:flex-start"><span class="ib" style="width:48px;height:48px">'+ic("building-hospital")+'</span><div style="flex:1"><b style="font-size:18px">'+(i===0?'<span class="tag rf">가장 가까움</span> ':'')+esc(h.n)+'</b><br><span class="note">'+esc(h.x||"24시간 응급실")+' · 학교에서 약 '+h.km+'km</span><br><span class="note">'+ic("map-pin")+' '+esc(h.a)+'</span></div></div><div class="row"><span class="btn ghost" style="cursor:default;user-select:all">'+ic("phone")+' '+esc(h.t)+'</span><a class="btn ghost" href="'+mapHref(h)+'" target="_blank" rel="noopener">'+ic("map-pin")+' 길찾기</a></div></div>').join("")}
+function erCards(){const l=ER_LIST();if(!l.length)return '<p class="note c">등록된 응급실이 없어요. 선생님께 바로 알리거나 119에 전화해요.</p>';return l.slice().sort((a,b)=>(a.km||99)-(b.km||99)).map((h,i)=>'<div class="card" style="margin:10px 0;text-align:left"><div class="row" style="margin:0;align-items:flex-start"><span class="ib" style="width:48px;height:48px">'+ic("building-hospital")+'</span><div style="flex:1"><b style="font-size:18px">'+(i===0?'<span class="tag rf">가장 가까움</span> ':'')+esc(h.n)+'</b><br><span class="note">'+esc(h.x||"24시간 응급실")+' · 학교에서 약 '+h.km+'km</span><br><span class="note">'+ic("map-pin")+' '+esc(h.a)+'</span></div></div><div class="row"><span class="btn ghost" style="cursor:default;user-select:all">'+ic("phone")+' '+esc(h.t)+'</span>'+goBtns(h)+'</div></div>').join("")}
 function sosView(v){
  let st=v.dec?'<div class="card ans"><h2>'+ic("circle-check")+esc(v.st)+'</h2><p style="font-size:19px;margin:0"><b>'+esc(v.msg)+'</b></p>'+(v.tm?'<p style="margin:6px 0 0">'+ic("message-circle")+' 선생님 메시지: '+esc(v.tm)+'</p>':'')+'</div>':'<p class="note c dots" style="margin:6px 0 0">선생님께 응급 알림을 보냈어요. 답을 기다리는 중</p>';
  let h='<div class="card urg c" style="padding:14px 16px"><h2 style="color:var(--red);margin:0">'+ic("ambulance")+' 응급 알림을 보냈어요</h2>'+st+'</div>';
@@ -450,12 +472,15 @@ document.addEventListener("click",e=>{unlock();const t=e.target.closest("[data-t
  if(d.hdel!==undefined){const i=+d.hdel;if(S.hdc!==i){S.hdc=i;paint();return}const gone=HOSP[i];HOSP=HOSP.filter((_,j)=>j!==i);S.hdc=-1;saveHosp((gone?gone.n:"병원")+"을(를) 삭제했어요.");paint();return}
  if(a==="hadd"){const n=($("hn").value||"").trim(),ad=($("ha").value||"").trim(),tl=($("ht").value||"").trim(),km=parseFloat(($("hk").value||"").replace(",",".")),x=($("hx").value||"").trim();
   if(!n||!ad||!S.hd.length){S.hmsg="이름, 주소, 진료과는 꼭 넣어 주세요.";paint();return}
-  HOSP=HOSP.concat([normH({n,a:ad,t:tl,d:S.hd.slice(),x,km:isNaN(km)?0:km})]);S.hd=[];
+  const nh=normH({n,a:ad,t:tl,d:S.hd.slice(),x,km:isNaN(km)?0:km});S.hd=[];
   ["hn","ha","ht","hk","hx"].forEach(k=>{const e=$(k);if(e){e.value="";e.defaultValue=""}});
-  saveHosp(n+"을(를) 추가했어요.");render();return}
+  S.hmsg="저장하는 중…";render();
+  (MAPK?loadKakao(MAPK).then(()=>geocode(cleanAddr(ad))).catch(()=>null):Promise.resolve(null)).then(g=>{if(g){nh.lat=g.lat;nh.lng=g.lng}HOSP=HOSP.concat([nh]);saveHosp(n+"을(를) 추가했어요."+(MAPK&&!g?" (주소로 좌표를 못 찾아서 길 안내 버튼 대신 위치 보기로 나와요)":""))});return}
+ if(a==="mksave"){const k=($("mk").value||"").trim();MAPK=k;F.setDoc(F.doc(DB,"cfg","map"),{key:k,slat:SCH.lat,slng:SCH.lng}).then(()=>{S.mmsg="키를 저장했어요. 이제 '좌표 채우기'를 눌러 주세요.";paint()},werr);return}
+ if(a==="mfill"){fillCoords(false);return}
  if(a==="hreset"){S.hrc=true;paint();return}
  if(a==="hresetno"){S.hrc=false;paint();return}
- if(a==="hresetyes"){S.hrc=false;HOSP=DEF_HOSP.map(h=>Object.assign({},h));saveHosp("처음 목록으로 되돌렸어요.");paint();return}
+ if(a==="hresetyes"){S.hrc=false;HOSP=DEF_HOSP.map(h=>normH(h));if(MAPK){S.hmsg="처음 목록으로 되돌렸어요.";fillCoords(true)}else saveHosp("처음 목록으로 되돌렸어요.");paint();return}
  if(d.tri!==undefined){z=RED[+d.tri];p=S.tri.indexOf(z);p>-1?S.tri.splice(p,1):S.tri.push(z);paint();return}
  if(a==="lvred"||a==="lvok"||a==="lvback"){const sv=findV(S.wait);
   if(a==="lvred"&&!S.tri.length)return;

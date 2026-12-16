@@ -6,33 +6,38 @@
 <meta name="robots" content="noindex, nofollow">
 <title>건강 길잡이 키오스크</title>
 <style>
-:root{--bg:#f4f7fb;--card:#fff;--tx:#1b2430;--sub:#5b6676;--pri:#1f6feb;--priL:#e3eeff;--red:#d62839;--org:#b85c00;--orgL:#fff1de;--grn:#1a7f37;--grnL:#e3f6e8;--bd:#d9e0ea;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10161f;--card:#1a222d;--tx:#eaf0f8;--sub:#a3afc0;--pri:#6aa5ff;--priL:#1c2c45;--red:#ff6b78;--org:#ffb35c;--orgL:#3a2a14;--grn:#5ad27e;--grnL:#13301d;--bd:#2c3745}}
-:root[data-theme="dark"]{--bg:#10161f;--card:#1a222d;--tx:#eaf0f8;--sub:#a3afc0;--pri:#6aa5ff;--priL:#1c2c45;--red:#ff6b78;--org:#ffb35c;--orgL:#3a2a14;--grn:#5ad27e;--grnL:#13301d;--bd:#2c3745}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
+:root{color-scheme:light;--bg:#f3f4f2;--card:#fff;--tx:#1f2a2e;--sub:#62706f;--pri:#3a6670;--onPri:#fff;--priL:#e7efef;--fig:#d3dbda;--red:#b4443c;--sos:#b4443c;--redL:#f8e9e7;--warn:#8a6d3b;--warnL:#f6f0e4;--grn:#2e7553;--grnL:#e4f1e9;--bd:#dfe4e2;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#141a1b;--card:#1c2426;--tx:#e6ecea;--sub:#9aa8a6;--pri:#8fbcc3;--onPri:#10201f;--priL:#233436;--fig:#3a4647;--red:#e0796f;--sos:#a8463e;--redL:#3a2422;--warn:#d8b67a;--warnL:#33291a;--grn:#7fcca2;--grnL:#183026;--bd:#2c3638}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#141a1b;--card:#1c2426;--tx:#e6ecea;--sub:#9aa8a6;--pri:#8fbcc3;--onPri:#10201f;--priL:#233436;--fig:#3a4647;--red:#e0796f;--sos:#a8463e;--redL:#3a2422;--warn:#d8b67a;--warnL:#33291a;--grn:#7fcca2;--grnL:#183026;--bd:#2c3638}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--tx);font:17px/1.55 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip}
-body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--pri);z-index:10}
-header{position:sticky;top:env(safe-area-inset-top,0px);background:var(--pri);color:#fff;padding:12px 18px;z-index:5;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--card);z-index:10}
+.ic{width:1.2em;height:1.2em;vertical-align:-.22em;flex:none}
+header{position:sticky;top:env(safe-area-inset-top,0px);background:var(--card);border-bottom:1px solid var(--bd);padding:12px 18px;z-index:5;display:flex;align-items:center;gap:10px;flex-wrap:wrap;transition:background .3s}
 header.flash{animation:fl .5s 6}
-@keyframes fl{50%{background:var(--red)}}
-header h1{font-size:20px;margin:0;flex:1}
-header small{font-weight:400;opacity:.85;font-size:14px;margin-left:6px}
-.live{font-size:13px;background:rgba(255,255,255,.18);border-radius:999px;padding:4px 10px;white-space:nowrap}
-.warn{background:var(--orgL);color:var(--org);border-bottom:2px dashed var(--org);padding:8px 18px;font-size:15px}
+@keyframes fl{50%{background:var(--redL)}}
+header h1{font-size:19px;margin:0;flex:1;display:flex;align-items:center;gap:8px}
+header h1 .ic{color:var(--pri);width:26px;height:26px}
+header small{font-weight:400;color:var(--sub);font-size:13px}
+.live{font-size:13px;color:var(--sub);border:1px solid var(--bd);border-radius:999px;padding:3px 10px;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--sub)}.dot.on{background:var(--grn)}.dot.bad{background:var(--red)}
+.hb{background:var(--priL);color:var(--pri);border:0;border-radius:10px;padding:8px 14px;font:inherit;font-size:15px;font-weight:600;cursor:pointer;min-height:40px}
+.warn{color:var(--sub);font-size:13px;padding:6px 18px;border-bottom:1px solid var(--bd);text-align:center}
 nav{display:flex;gap:8px;padding:12px 18px 0;max-width:1000px;margin:0 auto;flex-wrap:wrap}
 nav button{flex:1;min-width:90px}
 main{max-width:1000px;margin:0 auto;padding:12px 18px 28px}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:16px;margin:12px 0}
-h2{font-size:20px;margin:0 0 10px}h3{font-size:17px;margin:0 0 8px}
+h2{font-size:21px;margin:0 0 10px}h3{font-size:17px;margin:0 0 8px}
 .c{text-align:center}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip,.tab{border:2px solid var(--bd);background:var(--card);color:var(--tx);border-radius:24px;padding:8px 14px;font:inherit;font-size:16px;cursor:pointer;min-height:44px}
-.chip.on,.tab.on{background:var(--pri);border-color:var(--pri);color:#fff}
-.btn{background:var(--pri);color:#fff;border:0;border-radius:12px;padding:12px 20px;font:inherit;font-weight:700;cursor:pointer;min-height:44px}
+.chip,.tab{border:1.5px solid var(--bd);background:var(--card);color:var(--tx);border-radius:24px;padding:8px 16px;font:inherit;font-size:16px;cursor:pointer;min-height:44px}
+.chip.on,.tab.on{background:var(--pri);border-color:var(--pri);color:var(--onPri)}
+.btn{background:var(--pri);color:var(--onPri);border:0;border-radius:12px;padding:12px 20px;font:inherit;font-weight:700;cursor:pointer;min-height:48px;display:inline-flex;align-items:center;gap:6px}
 .btn.ghost{background:var(--priL);color:var(--pri)}
-.btn.red{background:var(--red)}
-input[type=text],select,textarea{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:2px solid var(--bd);border-radius:12px;background:var(--card);color:var(--tx)}
+.btn.red{background:var(--sos);color:#fff}
+.btn.text{background:none;color:var(--sub);font-weight:500;padding:8px 10px;min-height:40px}
+input[type=text],input[type=email],input[type=password],select,textarea{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1.5px solid var(--bd);border-radius:12px;background:var(--card);color:var(--tx)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
 .pick{padding:10px 12px;border:1px solid var(--bd);border-radius:10px;margin:6px 0;cursor:pointer;display:flex;justify-content:space-between}
 .pick.on{border-color:var(--pri);background:var(--priL)}
 .scroll{overflow-x:auto}
@@ -40,40 +45,45 @@ table{border-collapse:collapse;width:100%;min-width:760px;font-size:15px}
 th,td{padding:8px 10px;border-bottom:1px solid var(--bd);text-align:left;vertical-align:top}
 th{color:var(--sub);font-weight:600}
 .bar{display:flex;align-items:center;gap:10px;margin:6px 0;font-size:15px}
-.bar b{flex:0 0 150px;font-weight:400}
-.bar i{display:block;height:16px;background:var(--pri);border-radius:6px;min-width:3px}
+.bar b{flex:0 0 170px;font-weight:400}
+.bar i{display:block;height:14px;background:var(--pri);border-radius:6px;min-width:3px;opacity:.85}
 .note{color:var(--sub);font-size:14px}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
-.stat{background:var(--priL);border-radius:12px;padding:10px;text-align:center}
-.stat b{display:block;font-size:26px;color:var(--pri)}
-.hb{background:rgba(255,255,255,.2);color:#fff;border:0;border-radius:12px;padding:8px 14px;font:inherit;cursor:pointer}
-.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:14px 0}
-.big.sm{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
-.tile{background:var(--card);border:2px solid var(--bd);border-radius:20px;padding:22px 12px;text-align:center;font:inherit;font-size:20px;color:var(--tx);cursor:pointer}
-.sm .tile{font-size:19px;padding:20px 10px}
-.tile span{display:block;font-size:52px}
+.stat{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px;text-align:center;color:var(--sub);font-size:14px}
+.stat b{display:block;font-size:26px;color:var(--tx)}
+.big{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;margin:14px 0}
+.tile{background:var(--card);border:1.5px solid var(--bd);border-radius:18px;padding:18px 10px 16px;text-align:center;font:inherit;font-size:17px;line-height:1.35;color:var(--tx);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:10px;min-height:150px;justify-content:center}
+.tile:active{border-color:var(--pri);background:var(--priL)}
+.ib{width:64px;height:64px;border-radius:50%;background:var(--priL);color:var(--pri);display:grid;place-items:center}
+.ib .ic{width:34px;height:34px}
+.fig{height:78px;width:auto}
 .kp{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:360px;margin:12px auto}
-.kp button{padding:16px;font:inherit;font-size:26px;border-radius:14px;border:2px solid var(--bd);background:var(--card);color:var(--tx);cursor:pointer}
-.kp .btn{background:var(--pri);color:#fff;border:0}
-.disp{font-size:34px;letter-spacing:8px;text-align:center;min-height:56px;border-bottom:3px solid var(--pri);max-width:360px;margin:8px auto}
-.sos{background:var(--red);color:#fff;border:0;border-radius:14px;padding:12px 18px;font:inherit;font-weight:700;font-size:18px;cursor:pointer;width:100%;margin-top:16px}
-.urg{border-color:var(--red)!important;border-width:3px!important}
+.kp button{padding:16px;font:inherit;font-size:26px;border-radius:14px;border:1.5px solid var(--bd);background:var(--card);color:var(--tx);cursor:pointer}
+.kp .btn{background:var(--pri);color:var(--onPri);border:0;justify-content:center}
+.disp{font-size:34px;letter-spacing:8px;text-align:center;min-height:56px;border-bottom:2px solid var(--pri);max-width:360px;margin:8px auto}
+.sos{background:var(--sos);color:#fff;border:0;border-radius:14px;padding:12px 18px;font:inherit;font-weight:700;font-size:18px;cursor:pointer;width:100%;margin-top:18px;display:flex;align-items:center;justify-content:center;gap:8px;min-height:54px}
+.urg{border-color:var(--red)!important;border-width:2px!important}
 .badge{background:var(--red);color:#fff;border-radius:10px;padding:0 7px;font-size:13px;margin-left:4px}
-.ans{border:3px solid var(--grn);background:var(--grnL);text-align:center}
-.ans h2{color:var(--grn);font-size:26px}
+.ans{border:2px solid var(--grn);background:var(--grnL);text-align:center}
+.ans h2{color:var(--grn);font-size:26px;display:flex;align-items:center;justify-content:center;gap:8px}
+.alert{background:var(--redL);color:var(--red);border-radius:12px;padding:10px 14px;font-size:15px;display:flex;gap:8px;align-items:flex-start;max-width:640px;margin:10px auto}
 .pill{display:inline-block;border-radius:8px;padding:0 8px;font-size:13px;background:var(--grnL);color:var(--grn);white-space:nowrap}
-.pill.w{background:var(--orgL);color:var(--org)}
+.pill.w{background:var(--warnL);color:var(--warn)}
+.tag{display:inline-block;border-radius:6px;padding:0 8px;font-size:13px;font-weight:600;background:var(--priL);color:var(--pri);white-space:nowrap}
+.tag.sos,.tag.rf{background:var(--redL);color:var(--red)}.tag.med{background:var(--warnL);color:var(--warn)}
 .dots::after{content:"";animation:dt 1.6s steps(4) infinite}
 @keyframes dt{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
 .err{color:var(--red);font-weight:700}
+.crumb{color:var(--sub);font-size:15px;text-align:center;margin:0 0 4px}
 #res{max-height:260px;overflow:auto}
+@media (max-width:600px){.big{grid-template-columns:repeat(2,minmax(0,1fr))}.tile{min-height:130px;font-size:16px}.bar b{flex-basis:120px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<header id="hd"><h1>🩺 건강 길잡이 키오스크<small>시안</small></h1><span class="live" id="live">연결 중…</span><button class="hb" id="hb" style="display:none" data-act="home">처음으로</button></header>
-<div class="warn">시안이에요. 요청과 답은 학교 Firebase 서버를 거쳐 실시간으로 오가요. 명렬표와 건강 기록은 등록된 관리자 계정으로만 볼 수 있어요.</div>
+<header id="hd"><h1><span id="logo"></span>건강 길잡이 키오스크 <small>시안</small></h1><span class="live" id="live"><i class="dot"></i>연결 중…</span><button class="hb" id="hb" style="display:none" data-act="home">처음으로</button></header>
+<div class="warn">요청과 답은 학교 Firebase 서버를 거쳐 실시간으로 오가요. 명렬표와 건강 기록은 등록된 관리자 계정으로만 볼 수 있어요.</div>
 <nav id="nav"></nav>
 <main id="app"><p class="note">불러오는 중…</p></main>
 <script type="module">
@@ -81,25 +91,76 @@ const FB="https://www.gstatic.com/firebasejs/13.4.0/";
 const CFG={apiKey:"AIzaSyDHqWTfntSSA4wDwG1GA6eg8cj6UY-IJdg",authDomain:"health-kiosk-c586d.firebaseapp.com",projectId:"health-kiosk-c586d",storageBucket:"health-kiosk-c586d.firebasestorage.app",messagingSenderId:"779940436461",appId:"1:779940436461:web:b8ee78d0a54f01d02f2fe4"};
 const ADMINS=["wowwow19010207@gmail.com"];
 const ADMIN_CODE="48371";
-const SY=["염좌·타박상·근육통","상처(긁힘·베임)","피부 염증·물집","기침·인후통","발열·오한","복통","메스꺼움·구토","두통","기타"];
-const SI={"염좌·타박상·근육통":"🦵","상처(긁힘·베임)":"🩹","피부 염증·물집":"🔴","기침·인후통":"😷","발열·오한":"🤒","복통":"😖","메스꺼움·구토":"🤮","두통":"🤕","기타":"❓"};
-const TX={"염좌·타박상·근육통":["안정","얼음찜질","압박붕대","다친 곳 올리기"],"상처(긁힘·베임)":["흐르는 물 세척","지혈","소독","밴드·거즈"],"피부 염증·물집":["관찰","청결 유지","소독","보호자 안내"],"기침·인후통":["마스크 착용","휴식","체온 확인"],"발열·오한":["체온 확인","휴식","보호자 연락"],"복통":["휴식","관찰","보호자 연락"],"메스꺼움·구토":["휴식","관찰","보호자 연락"],"두통":["휴식","관찰","체온 확인"],"기타":["상담","관찰"]};
+const ICONS={"brain":"<path d=\"M15.5 13a3.5 3.5 0 0 0 -3.5 3.5v1a3.5 3.5 0 0 0 7 0v-1.8\" /> <path d=\"M8.5 13a3.5 3.5 0 0 1 3.5 3.5v1a3.5 3.5 0 0 1 -7 0v-1.8\" /> <path d=\"M17.5 16a3.5 3.5 0 0 0 0 -7h-.5\" /> <path d=\"M19 9.3v-2.8a3.5 3.5 0 0 0 -7 0\" /> <path d=\"M6.5 16a3.5 3.5 0 0 1 0 -7h.5\" /> <path d=\"M5 9.3v-2.8a3.5 3.5 0 0 1 7 0v10\" />","mood-sad-dizzy":"<path d=\"M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0\" /> <path d=\"M14.5 16.05a3.5 3.5 0 0 0 -5 0\" /> <path d=\"M8 9l2 2\" /> <path d=\"M10 9l-2 2\" /> <path d=\"M14 9l2 2\" /> <path d=\"M16 9l-2 2\" />","bolt":"<path d=\"M13 3l0 7l6 0l-8 11l0 -7l-6 0l8 -11\" />","bandage":"<path d=\"M14 12l0 .01\" /> <path d=\"M10 12l0 .01\" /> <path d=\"M12 10l0 .01\" /> <path d=\"M12 14l0 .01\" /> <path d=\"M4.5 12.5l8 -8a4.94 4.94 0 0 1 7 7l-8 8a4.94 4.94 0 0 1 -7 -7\" />","droplet":"<path d=\"M7.502 19.423c2.602 2.105 6.395 2.105 8.996 0c2.602 -2.105 3.262 -5.708 1.566 -8.546l-4.89 -7.26c-.42 -.625 -1.287 -.803 -1.936 -.397a1.376 1.376 0 0 0 -.41 .397l-4.893 7.26c-1.695 2.838 -1.035 6.441 1.567 8.546z\" />","eye":"<path d=\"M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0\" /> <path d=\"M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6\" />","droplets":"<path d=\"M4.072 20.3a2.999 2.999 0 0 0 3.856 0a3.002 3.002 0 0 0 .67 -3.798l-2.095 -3.227a.6 .6 0 0 0 -1.005 0l-2.098 3.227a3.003 3.003 0 0 0 .671 3.798z\" /> <path d=\"M16.072 20.3a2.999 2.999 0 0 0 3.856 0a3.002 3.002 0 0 0 .67 -3.798l-2.095 -3.227a.6 .6 0 0 0 -1.005 0l-2.098 3.227a3.003 3.003 0 0 0 .671 3.798z\" /> <path d=\"M10.072 10.3a2.999 2.999 0 0 0 3.856 0a3.002 3.002 0 0 0 .67 -3.798l-2.095 -3.227a.6 .6 0 0 0 -1.005 0l-2.098 3.227a3.003 3.003 0 0 0 .671 3.798z\" />","ear":"<path d=\"M6 10a7 7 0 1 1 13 3.6a10 10 0 0 1 -2 2a8 8 0 0 0 -2 3a4.5 4.5 0 0 1 -6.8 1.4\" /> <path d=\"M10 10a3 3 0 1 1 5 2.2\" />","dental":"<path d=\"M12 5.5c-1.074 -.586 -2.583 -1.5 -4 -1.5c-2.1 0 -4 1.247 -4 5c0 4.899 1.056 8.41 2.671 10.537c.573 .756 1.97 .521 2.567 -.236c.398 -.505 .819 -1.439 1.262 -2.801c.292 -.771 .892 -1.504 1.5 -1.5c.602 0 1.21 .737 1.5 1.5c.443 1.362 .864 2.295 1.262 2.8c.597 .759 2 .993 2.567 .237c1.615 -2.127 2.671 -5.637 2.671 -10.537c0 -3.74 -1.908 -5 -4 -5c-1.423 0 -2.92 .911 -4 1.5z\" /> <path d=\"M12 5.5l3 1.5\" />","virus":"<path d=\"M12 12m-5 0a5 5 0 1 0 10 0a5 5 0 1 0 -10 0\" /> <path d=\"M12 7v-4\" /> <path d=\"M11 3h2\" /> <path d=\"M15.536 8.464l2.828 -2.828\" /> <path d=\"M17.657 4.929l1.414 1.414\" /> <path d=\"M17 12h4\" /> <path d=\"M21 11v2\" /> <path d=\"M15.535 15.536l2.829 2.828\" /> <path d=\"M19.071 17.657l-1.414 1.414\" /> <path d=\"M12 17v4\" /> <path d=\"M13 21h-2\" /> <path d=\"M8.465 15.536l-2.829 2.828\" /> <path d=\"M6.343 19.071l-1.413 -1.414\" /> <path d=\"M7 12h-4\" /> <path d=\"M3 13v-2\" /> <path d=\"M8.464 8.464l-2.828 -2.828\" /> <path d=\"M4.929 6.343l1.414 -1.413\" />","lungs":"<path d=\"M6.081 20c1.612 0 2.919 -1.335 2.919 -2.98v-9.763c0 -.694 -.552 -1.257 -1.232 -1.257c-.205 0 -.405 .052 -.584 .15l-.13 .083c-1.46 1.059 -2.432 2.647 -3.404 5.824c-.42 1.37 -.636 2.962 -.648 4.775c-.012 1.675 1.261 3.054 2.877 3.161l.203 .007z\" /> <path d=\"M17.92 20c-1.613 0 -2.92 -1.335 -2.92 -2.98v-9.763c0 -.694 .552 -1.257 1.233 -1.257c.204 0 .405 .052 .584 .15l.13 .083c1.46 1.059 2.432 2.647 3.405 5.824c.42 1.37 .636 2.962 .648 4.775c.012 1.675 -1.261 3.054 -2.878 3.161l-.202 .007z\" /> <path d=\"M9 12a3 3 0 0 0 3 -3a3 3 0 0 0 3 3\" /> <path d=\"M12 4v5\" />","stretching":"<path d=\"M16 5m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\" /> <path d=\"M5 20l5 -.5l1 -2\" /> <path d=\"M18 20v-5h-5.5l2.5 -6.5l-5.5 1l1.5 2\" />","heartbeat":"<path d=\"M19.5 13.572l-7.5 7.428l-2.896 -2.868m-6.117 -8.104a5 5 0 0 1 9.013 -3.022a5 5 0 1 1 7.5 6.572\" /> <path d=\"M3 13h2l2 3l2 -6l1 3h3\" />","mood-nervous":"<path d=\"M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0\" /> <path d=\"M9 10h.01\" /> <path d=\"M15 10h.01\" /> <path d=\"M8 16l2 -2l2 2l2 -2l2 2\" />","mood-sick":"<path d=\"M12 21a9 9 0 1 1 0 -18a9 9 0 0 1 0 18z\" /> <path d=\"M9 10h-.01\" /> <path d=\"M15 10h-.01\" /> <path d=\"M8 16l1 -1l1.5 1l1.5 -1l1.5 1l1.5 -1l1 1\" />","toilet-paper":"<path d=\"M6 10m-3 0a3 7 0 1 0 6 0a3 7 0 1 0 -6 0\" /> <path d=\"M21 10c0 -3.866 -1.343 -7 -3 -7\" /> <path d=\"M6 3h12\" /> <path d=\"M21 10v10l-3 -1l-3 2l-3 -3l-3 2v-10\" /> <path d=\"M6 10h.01\" />","massage":"<path d=\"M4 17m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\" /> <path d=\"M9 5m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\" /> <path d=\"M4 22l4 -2v-3h12\" /> <path d=\"M11 20h9\" /> <path d=\"M8 14l3 -2l1 -4c3 1 3 4 3 6\" />","run":"<path d=\"M13 4m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\" /> <path d=\"M4 17l5 1l.75 -1.5\" /> <path d=\"M15 21l0 -4l-4 -3l1 -6\" /> <path d=\"M7 12l0 -3l5 -1l3 3l3 1\" />","bone":"<path d=\"M15 3a3 3 0 0 1 3 3a3 3 0 1 1 -2.12 5.122l-4.758 4.758a3 3 0 1 1 -5.117 2.297l0 -.177l-.176 0a3 3 0 1 1 2.298 -5.115l4.758 -4.758a3 3 0 0 1 2.12 -5.122z\" />","hand-stop":"<path d=\"M8 13v-7.5a1.5 1.5 0 0 1 3 0v6.5\" /> <path d=\"M11 5.5v-2a1.5 1.5 0 1 1 3 0v8.5\" /> <path d=\"M14 5.5a1.5 1.5 0 0 1 3 0v6.5\" /> <path d=\"M17 7.5a1.5 1.5 0 0 1 3 0v8.5a6 6 0 0 1 -6 6h-2h.208a6 6 0 0 1 -5.012 -2.7a69.74 69.74 0 0 1 -.196 -.3c-.312 -.479 -1.407 -2.388 -3.286 -5.728a1.5 1.5 0 0 1 .536 -2.022a1.867 1.867 0 0 1 2.28 .28l1.47 1.47\" />","flame":"<path d=\"M12 10.941c2.333 -3.308 .167 -7.823 -1 -8.941c0 3.395 -2.235 5.299 -3.667 6.706c-1.43 1.408 -2.333 3.621 -2.333 5.588c0 3.704 3.134 6.706 7 6.706s7 -3.002 7 -6.706c0 -1.712 -1.232 -4.403 -2.333 -5.588c-2.084 3.353 -3.257 3.353 -4.667 2.235\" />","bubble":"<path d=\"M12.4 3a5.34 5.34 0 0 1 4.906 3.239a5.333 5.333 0 0 1 -1.195 10.6a4.26 4.26 0 0 1 -5.28 1.863l-3.831 2.298v-3.134a2.668 2.668 0 0 1 -1.795 -3.773a4.8 4.8 0 0 1 2.908 -8.933a5.33 5.33 0 0 1 4.287 -2.16\" />","grain":"<path d=\"M4.5 9.5m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\" /> <path d=\"M9.5 4.5m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\" /> <path d=\"M9.5 14.5m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\" /> <path d=\"M4.5 19.5m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\" /> <path d=\"M14.5 9.5m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\" /> <path d=\"M19.5 4.5m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\" /> <path d=\"M14.5 19.5m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\" /> <path d=\"M19.5 14.5m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\" />","temperature":"<path d=\"M10 13.5a4 4 0 1 0 4 0v-8.5a2 2 0 0 0 -4 0v8.5\" /> <path d=\"M10 9l4 0\" />","bed":"<path d=\"M7 9m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\" /> <path d=\"M22 17v-3h-20\" /> <path d=\"M2 8v9\" /> <path d=\"M12 14h10v-2a3 3 0 0 0 -3 -3h-7v5z\" />","help-circle":"<path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0\" /> <path d=\"M12 16v.01\" /> <path d=\"M12 13a2 2 0 0 0 .914 -3.782a1.98 1.98 0 0 0 -2.414 .483\" />","stethoscope":"<path d=\"M6 4h-1a2 2 0 0 0 -2 2v3.5h0a5.5 5.5 0 0 0 11 0v-3.5a2 2 0 0 0 -2 -2h-1\" /> <path d=\"M8 15a6 6 0 1 0 12 0v-3\" /> <path d=\"M11 3v2\" /> <path d=\"M6 3v2\" /> <path d=\"M20 10m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\" />","pill":"<path d=\"M4.5 12.5l8 -8a4.94 4.94 0 0 1 7 7l-8 8a4.94 4.94 0 0 1 -7 -7\" /> <path d=\"M8.5 8.5l7 7\" />","ambulance":"<path d=\"M7 17m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\" /> <path d=\"M17 17m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\" /> <path d=\"M5 17h-2v-11a1 1 0 0 1 1 -1h9v12m-4 0h6m4 0h2v-6h-8m0 -5h5l3 5\" /> <path d=\"M6 10h4m-2 -2v4\" />","bell":"<path d=\"M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3h-16a4 4 0 0 0 2 -3v-3a7 7 0 0 1 4 -6\" /> <path d=\"M9 17v1a3 3 0 0 0 6 0v-1\" />","bell-off":"<path d=\"M9.346 5.353c.21 -.129 .428 -.246 .654 -.353a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3m-1 3h-13a4 4 0 0 0 2 -3v-3a6.996 6.996 0 0 1 1.273 -3.707\" /> <path d=\"M9 17v1a3 3 0 0 0 6 0v-1\" /> <path d=\"M3 3l18 18\" />","arrow-left":"<path d=\"M5 12l14 0\" /> <path d=\"M5 12l6 6\" /> <path d=\"M5 12l6 -6\" />","alert-triangle":"<path d=\"M12 9v4\" /> <path d=\"M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0z\" /> <path d=\"M12 16h.01\" />","circle-check":"<path d=\"M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0\" /> <path d=\"M9 12l2 2l4 -4\" />","message-circle":"<path d=\"M3 20l1.3 -3.9c-2.324 -3.437 -1.426 -7.872 2.1 -10.374c3.526 -2.501 8.59 -2.296 11.845 .48c3.255 2.777 3.695 7.266 1.029 10.501c-2.666 3.235 -7.615 4.215 -11.574 2.293l-4.7 1\" />","backspace":"<path d=\"M20 6a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-11l-5 -5a1.5 1.5 0 0 1 0 -2l5 -5z\" /> <path d=\"M12 10l4 4m0 -4l-4 4\" />"};
+/* 증상: [이름, 아이콘, 학생이 지금까지 한 것] */
+const SYM=[
+ ["두통","brain",["쉬었어요","물을 마셨어요"]],
+ ["어지러움","mood-sad-dizzy",["앉거나 누워서 쉬었어요","물을 마셨어요"]],
+ ["타박상(부딪힘)","bolt",["얼음찜질했어요","쉬었어요"]],
+ ["상처(긁힘·베임)","bandage",["물로 씻었어요","눌러서 피를 멈췄어요","소독했어요","밴드를 붙였어요"]],
+ ["코피","droplet",["고개를 앞으로 숙였어요","콧방울을 눌렀어요","휴지로 막았어요"]],
+ ["눈 불편함(충혈·이물감)","eye",["물로 씻었어요","비비지 않고 쉬었어요"]],
+ ["콧물·코막힘","droplets",["마스크를 썼어요","쉬었어요"]],
+ ["귀 통증","ear",["쉬었어요"]],
+ ["치통·입 안 상처","dental",["물로 헹궜어요","쉬었어요"]],
+ ["목 아픔(인후통)","virus",["물을 마셨어요","마스크를 썼어요"]],
+ ["기침","lungs",["마스크를 썼어요","물을 마셨어요"]],
+ ["결림·근육통","stretching",["쉬었어요","스트레칭했어요","찜질했어요"]],
+ ["가슴 통증·답답함","heartbeat",["앉아서 쉬었어요"]],
+ ["복통","mood-nervous",["쉬었어요","화장실에 다녀왔어요"]],
+ ["메스꺼움·구토","mood-sick",["쉬었어요","입을 헹궜어요"]],
+ ["설사","toilet-paper",["화장실에 다녀왔어요","물을 마셨어요"]],
+ ["허리 통증","massage",["쉬었어요","찜질했어요"]],
+ ["삠(염좌)","run",["얼음찜질했어요","움직이지 않고 쉬었어요","다친 곳을 높이 올렸어요","붕대로 감았어요"]],
+ ["골절 의심","bone",["움직이지 않았어요","얼음찜질했어요"]],
+ ["끼임","hand-stop",["얼음찜질했어요","쉬었어요"]],
+ ["화상","flame",["찬물에 식혔어요"]],
+ ["물집·피부 염증","bubble",["깨끗이 씻었어요","밴드를 붙였어요"]],
+ ["가려움·두드러기","grain",["긁지 않고 참았어요","찬 수건을 댔어요"]],
+ ["발열·오한","temperature",["체온을 쟀어요","쉬었어요","물을 마셨어요"]],
+ ["몸살·피로","bed",["쉬었어요","물을 마셨어요"]],
+ ["기타","help-circle",["쉬었어요"]]
+];
+const SYI=Object.fromEntries(SYM.map(s=>[s[0],s]));
+const SY=SYM.map(s=>s[0]);
+const ETC="기타",HURT="타박상(부딪힘)",CUT="상처(긁힘·베임)",SPR="삠(염좌)",MUS="결림·근육통",FX="골절 의심";
+/* 부위: [이름, 그림, 그 부위에서 고를 수 있는 증상] */
+const PARTS=[
+ ["머리","head",["두통","어지러움",HURT,CUT,"발열·오한",ETC]],
+ ["눈·코·귀·입","face",["눈 불편함(충혈·이물감)","코피","콧물·코막힘","귀 통증","치통·입 안 상처",CUT,ETC]],
+ ["목","neck",["목 아픔(인후통)","기침",MUS,ETC]],
+ ["가슴","chest",["가슴 통증·답답함","기침",HURT,ETC]],
+ ["배","belly",["복통","메스꺼움·구토","설사",ETC]],
+ ["등·허리","back",["허리 통증",MUS,HURT,ETC]],
+ ["팔·어깨","arm",[SPR,HURT,MUS,CUT,FX,ETC]],
+ ["손·손가락","hand",[CUT,"끼임",SPR,"화상","물집·피부 염증",FX,ETC]],
+ ["다리·무릎","leg",[SPR,HURT,CUT,MUS,FX,ETC]],
+ ["발·발목","foot",[SPR,HURT,CUT,"물집·피부 염증",FX,ETC]],
+ ["온몸","all",["발열·오한","몸살·피로","어지러움","가려움·두드러기","메스꺼움·구토",ETC]],
+ ["잘 모르겠어요","q",["두통","복통","발열·오한","메스꺼움·구토","어지러움","몸살·피로",ETC]]
+];
+const PN=PARTS.map(p=>p[0]);
+const RF=["가슴 통증·답답함",FX];
+const rf=v=>RF.includes(v.s)||(v.part==="머리"&&v.s===HURT);
+const INJ=[HURT,CUT,SPR,FX,"끼임","화상","물집·피부 염증"];
+const TEACH=["세척·소독","드레싱(밴드·거즈)","냉찜질","온찜질","압박·고정","침상 안정","체온 측정","관찰","투약(승인 약)","보호자 연락","병원 안내"];
 const RS=["교실 복귀","휴식 후 복귀","조퇴(보호자 연락)","병원 이송","119 신고"];
-const PARTS=["머리","눈·코·귀·입","목","가슴","배","등·허리","팔·어깨","손·손가락","다리·무릎","발·발목","온몸","잘 모르겠어요"];
 const FLX=["알레르기가 있어요","오늘 이미 약을 먹었어요","다른 약을 계속 먹고 있어요","해당 없음"];
+const NONE="아무것도 안 했어요";
 const DEC={
  sym:[["come","보건실로 오세요","보건실로 와 주세요. 선생님이 기다리고 있어요."],["go","선생님이 갈게요","지금 있는 곳에서 기다려요. 선생님이 갈게요."],["rest","교실에서 쉬어요","교실로 돌아가 쉬어요. 계속 아프면 다시 알려 줘요."]],
  med:[["ok","승인","승인됐어요. 보건실에서 선생님께 직접 받아요. 먹는 양은 선생님이 알려줘요."],["visit","보건실로 오세요","선생님이 직접 확인하고 싶어 해요. 보건실로 와 주세요."],["hold","보류","지금은 약을 줄 수 없어요. 선생님께 몸 상태를 말해 주세요."]],
  sos:[["go","지금 갈게요","선생님이 지금 가고 있어요. 그 자리에 있어요."],["call","119 신고함","119에 신고했어요. 주변 선생님 곁에 있어요."]]
 };
-const KL={sym:"🤒 증상",med:"💊 약 요청",sos:"🚨 응급",man:"📝 직접 기록"};
+const KL={sym:"증상",med:"약 요청",sos:"응급",man:"직접 기록"};
 const TABS=[["alert","알림"],["list","방문 목록"],["stat","통계"],["new","새 기록"],["set","설정"]];
 let MEDS=["진통제(예시)","소화제(예시)","파스·연고(예시)","소독·밴드류(예시)"];
 let F=null,AU=null,DB=null,ME=null,ISADM=false,LINK="wait",firstAuth=true;
 let VA=[],VM=[],PL=[],V=[],NM={},RC=0,seenA={},primedA=false,unA=[],unM=null,unC=null,ldT=null,tmr=null,AC=null;
-const S={mode:"stu",step:"id",pt:"",md:[],fl:[],kp:"",sid:"",ss:0,sx:[],tab:"alert",id:"",s:"",p:"",x:[],r:"",m:"",flt:"",nm:false,toast:"",wait:"",err:"",slow:false,flash:0,cf:false,busy:false};
+const S={mode:"stu",step:"id",pi:-1,pt:"",sym:"",md:[],fl:[],kp:"",sid:"",sx:[],tab:"alert",id:"",s:"",p:"",x:[],r:"",m:"",flt:"",nm:false,toast:"",wait:"",err:"",slow:false,flash:0,cf:false,busy:false,rmsg:""};
 const $=i=>document.getElementById(i);
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ic=n=>'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ICONS[n]||"")+'</svg>';
 const arr=a=>Array.isArray(a)?a.map(String):[];
 const nm=id=>NM[id]||"";
 const pad=n=>n<10?"0"+n:""+n;
@@ -107,11 +168,28 @@ function now(){const d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)
 const today=()=>now().slice(0,10);
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 function ago(ts){const m=Math.round((Date.now()-ts)/60000);return m<1?"방금":m<60?m+"분 전":Math.floor(m/60)+"시간 전"}
-const kn=k=>(KL[k]||"").replace(/^\S+\s/,"");
+const kn=k=>KL[k]||"";
+const tag=k=>'<span class="tag '+k+'">'+esc(KL[k]||"")+'</span>';
 function norm(id,d){return{_id:id,ts:+d.ts||0,at:+d.at||0,t:String(d.t||""),day:String(d.day||""),id:String(d.id||""),uid:String(d.uid||""),kind:KL[d.kind]?String(d.kind):"sym",s:String(d.s||""),part:String(d.part||""),x:arr(d.x),r:String(d.r||""),m:String(d.m||""),u:!!d.u,urg:!!d.urg,med:d.med?arr(d.med):null,fl:arr(d.fl),st:String(d.st||""),msg:String(d.msg||""),tm:String(d.tm||""),dec:String(d.dec||"")}}
 function body(v){const o={};for(const k in v)if(k!=="_id")o[k]=v[k];return o}
 const findV=id=>V.find(v=>v._id===id)||null;
 function merge(){const m=new Map();PL.concat(VA,VM).forEach(v=>m.set(v._id,v));V=[...m.values()].sort((a,b)=>a.ts-b.ts)}
+
+/* 사람 그림: 고른 부위만 진하게 */
+function fig(k){if(k==="q")return '<span class="ib">'+ic("help-circle")+'</span>';
+ const on=p=>k==="all"||p.split(" ").includes(k),c=p=>on(p)?"var(--pri)":"var(--fig)";
+ return '<svg class="fig" viewBox="0 0 40 64" aria-hidden="true">'+
+ '<path d="M13 21 8 33M27 21l5 12" stroke="'+c("arm")+'" stroke-width="3.8" stroke-linecap="round" fill="none"/>'+
+ '<circle cx="7.4" cy="36.2" r="2.5" fill="'+c("hand")+'"/><circle cx="32.6" cy="36.2" r="2.5" fill="'+c("hand")+'"/>'+
+ '<path d="M16.6 39.5 15.6 55M23.4 39.5l1 15.5" stroke="'+c("leg")+'" stroke-width="4.6" stroke-linecap="round" fill="none"/>'+
+ '<ellipse cx="14.6" cy="58.4" rx="3.4" ry="2" fill="'+c("foot")+'"/><ellipse cx="25.4" cy="58.4" rx="3.4" ry="2" fill="'+c("foot")+'"/>'+
+ '<rect x="17.6" y="14.5" width="4.8" height="5" fill="'+c("neck")+'"/>'+
+ '<rect x="12" y="18.5" width="16" height="11.5" rx="4" fill="'+c("chest")+'"/>'+
+ '<rect x="12.6" y="29.2" width="14.8" height="11" rx="3.6" fill="'+c("belly")+'"/>'+
+ (k==="back"?'<path d="M20 20v19" stroke="var(--pri)" stroke-width="3" stroke-linecap="round" stroke-dasharray="2.2 1.6"/>':'')+
+ '<circle cx="20" cy="9" r="6.6" fill="'+c("head")+'"/>'+
+ (k==="face"?'<circle cx="17.6" cy="8.2" r="1.15" fill="var(--pri)"/><circle cx="22.4" cy="8.2" r="1.15" fill="var(--pri)"/><path d="M17.8 11.6q2.2 1.7 4.4 0" stroke="var(--pri)" stroke-width="1.3" fill="none" stroke-linecap="round"/>':'')+
+ '</svg>'}
 
 /* ---- 서버 연결 ---- */
 function errMsg(e){const c=(e&&e.code)||"";
@@ -170,57 +248,60 @@ const sndOn=()=>!!(AC&&AC.state==="running");
 function chips(list,cur,key,multi){return '<div class="chips">'+list.map((x,i)=>{const on=multi?cur.indexOf(x)>-1:cur===x;return '<button class="chip'+(on?" on":"")+'" data-k="'+key+'" data-i="'+i+'">'+esc(x)+'</button>'}).join("")+'</div>'}
 function picks(q){const l=Object.keys(NM).sort().filter(k=>!q||k.indexOf(q)>-1||NM[k].indexOf(q)>-1);return l.length?l.map(k=>'<div class="pick'+(S.id===k?" on":"")+'" data-pid="'+esc(k)+'"><span>'+esc(k)+'</span><span>'+esc(NM[k])+'</span></div>').join(""):'<p class="note">'+(RC?"검색 결과가 없어요.":"명렬표가 아직 없어요. 설정 탭에서 올려 주세요.")+'</p>'}
 function by(f){const o={};V.forEach(v=>{const k=f(v);if(k)o[k]=(o[k]||0)+1});return o}
-function bars(o,keys){const m=Math.max(1,...keys.map(k=>o[k]||0));return keys.map(k=>{const n=o[k]||0;return '<div class="bar"><b>'+esc(k)+'</b><i style="width:'+Math.round(n/m*55)+'%"></i><span>'+n+'</span></div>'}).join("")}
+function bars(o,keys){keys=keys||Object.keys(o).sort((a,b)=>o[b]-o[a]);if(!keys.length)return '<p class="note">아직 기록이 없어요.</p>';const m=Math.max(1,...keys.map(k=>o[k]||0));return keys.map(k=>{const n=o[k]||0;return '<div class="bar"><b>'+esc(k)+'</b><i style="width:'+Math.round(n/m*55)+'%"></i><span>'+n+'</span></div>'}).join("")}
 function pill(v){if(v.kind==="man")return "";const w=!v.dec;return '<span class="pill'+(w?" w":"")+'">'+esc(w?"답 기다림":v.st)+'</span>'}
 const who=v=>'학번 '+esc(v.id)+(nm(v.id)?" "+esc(nm(v.id)):"");
 const what=v=>[v.part,v.s].filter(Boolean).map(esc).join(" · ");
-function keypad(){return '<div class="disp">'+esc(S.kp)+'&nbsp;</div><div class="kp">'+[1,2,3,4,5,6,7,8,9].map(n=>'<button data-n="'+n+'">'+n+'</button>').join("")+'<button data-act="del">⌫</button><button data-n="0">0</button><button class="btn" data-act="ok" style="font-size:20px">확인</button></div><p class="note c">'+esc(S.toast)+'</p>'}
-const sosBtn=()=>'<button class="sos" data-act="sos">🚨 응급이에요</button>';
-const TXL=()=>TX[SY[S.ss]].concat(["처치 없음"]);
+function keypad(){return '<div class="disp">'+esc(S.kp)+'&nbsp;</div><div class="kp">'+[1,2,3,4,5,6,7,8,9].map(n=>'<button data-n="'+n+'">'+n+'</button>').join("")+'<button data-act="del" aria-label="지우기">'+ic("backspace")+'</button><button data-n="0">0</button><button class="btn" data-act="ok" style="font-size:20px">확인</button></div><p class="note c">'+esc(S.toast)+'</p>'}
+const sosBtn=()=>'<button class="sos" data-act="sos">'+ic("ambulance")+'응급이에요</button>';
+const backBtn=()=>'<div class="c"><button class="btn text" data-act="back">'+ic("arrow-left")+' 다시 고르기</button></div>';
+const DIDL=()=>(SYI[S.sym]?SYI[S.sym][2]:[]).concat([NONE]);
 const myReq=id=>V.filter(v=>v.id===id&&v.kind!=="man"&&v.day===today());
 const errP=()=>S.err?'<p class="err">'+esc(S.err)+'</p>':'';
 
 /* ---- 관리자 화면 ---- */
 const P={
-alert(){const u=V.filter(v=>v.u).sort((a,b)=>(b.urg-a.urg)||(b.ts-a.ts));
+alert(){const u=V.filter(v=>v.u).sort((a,b)=>(b.urg-a.urg)||(rf(b)-rf(a))||(b.ts-a.ts));
  const done=V.filter(v=>v.dec&&v.day===today()).sort((a,b)=>b.at-a.at).slice(0,6);
- return '<div class="card"><div class="row" style="margin:0 0 8px"><h2 style="margin:0;flex:1">🔔 답을 기다리는 요청 '+u.length+'건</h2>'+(sndOn()?'<span class="note">🔔 알림 소리 켜짐</span>':'<button class="btn red" data-act="snd">🔕 알림 소리 켜기</button>')+'</div>'+
- (u.length?u.map(v=>{const opts=DEC[v.kind]||DEC.sym;return '<div class="card'+(v.urg?" urg":"")+'" style="margin:8px 0"><b>'+KL[v.kind]+'</b> · '+who(v)+'<br>'+(what(v)?'<b>'+what(v)+'</b><br>':'')+'<span class="note">'+esc(v.t.slice(11,16))+' ('+ago(v.ts)+')'+(v.x.length?" · 받은 처치: "+esc(v.x.join(", ")):"")+'</span>'+
-  (v.med?'<div style="margin-top:6px"><b>💊 '+esc(v.med.join(", "))+'</b><br><span class="note" style="'+(v.fl.some(f=>f!=="해당 없음")?"color:var(--red);font-weight:700":"")+'">확인할 점: '+esc(v.fl.join(", "))+'</span></div>':'')+
-  '<input type="text" id="msg_'+esc(v._id)+'" placeholder="학생에게 보낼 한마디 (선택)" maxlength="80" style="margin-top:8px"><div class="opts row">'+opts.map(o=>'<button class="btn'+(o[0]===opts[0][0]?"":" ghost")+'" data-dec="'+o[0]+'" data-vid="'+esc(v._id)+'">'+esc(o[1])+'</button>').join("")+'<button class="btn ghost" data-ack="'+esc(v._id)+'">확인만</button></div></div>'}).join(""):'<p class="note">기다리는 요청이 없어요. 학생 기기에서 요청을 보내면 여기에 바로 떠요.</p>')+
- (done.length?'<h3 style="margin-top:16px">오늘 답한 요청</h3>'+done.map(v=>'<div class="note">'+esc(v.t.slice(11,16))+' · '+who(v)+' · '+KL[v.kind]+' → <b>'+esc(v.st)+'</b>'+(v.at?' ('+Math.max(0,Math.round((v.at-v.ts)/60000))+'분 만에)':'')+'</div>').join(""):'')+
- '<p class="note" style="margin-top:12px">이 화면을 열어 두는 동안 새 요청이 오면 소리, 진동, 화면 깜빡임으로 알려요. 화면이 꺼지거나 브라우저를 닫으면 알림이 오지 않아요.</p>'+errP()+'<div class="row"><button class="btn ghost" data-act="home">로그아웃</button></div></div>'},
-list(){const l=V.filter(v=>!S.flt||v.s===S.flt).slice().reverse();
- return '<div class="card"><div class="row" style="margin:0 0 10px"><select id="flt" style="max-width:240px"><option value="">모든 증상</option>'+SY.map(s=>'<option'+(S.flt===s?" selected":"")+'>'+esc(s)+'</option>').join("")+'</select><label><input type="checkbox" id="nm"'+(S.nm?" checked":"")+'> 이름 표시</label><button class="btn ghost" data-act="copy">시트용으로 복사</button>'+(S.cf?'<span class="note">정말 모두 삭제할까요? 되돌릴 수 없어요.</span><button class="btn red" data-act="clearyes">삭제</button><button class="btn ghost" data-act="clearno">취소</button>':'<button class="btn ghost" data-act="clear">기록 전체 삭제</button>')+'<span class="note">'+esc(S.toast)+'</span></div><div class="scroll"><table><tr><th>일시</th><th>학번</th>'+(S.nm?'<th>이름</th>':'')+'<th>종류</th><th>부위·증상</th><th>처치</th><th>결과·답</th><th>메모</th></tr>'+l.map(v=>'<tr><td>'+esc(v.t.slice(5,16).replace("T"," "))+'</td><td>'+esc(v.id)+'</td>'+(S.nm?'<td>'+esc(nm(v.id))+'</td>':'')+'<td>'+KL[v.kind]+'</td><td>'+what(v)+'</td><td>'+esc(v.x.join(", ")+(v.med?" / 💊 "+v.med.join(", "):""))+'</td><td>'+(v.kind==="man"?esc(v.r):pill(v))+'</td><td>'+esc((v.m||"")+(v.tm?" 💬 "+v.tm:""))+'</td></tr>').join("")+'</table></div>'+(l.length?'':'<p class="note">기록이 없어요.</p>')+'</div>'},
-stat(){const hrs=["08","09","10","11","12","13","14","15","16","17","18","19","20","21"],inj=V.filter(v=>v.s===SY[0]||v.s===SY[1]||v.s===SY[2]).length,ids=by(v=>v.id),an=V.filter(v=>v.at&&v.kind!=="man"),avg=an.length?(an.reduce((s,v)=>s+(v.at-v.ts),0)/an.length/60000).toFixed(1):"-";
- return '<div class="stats"><div class="stat"><b>'+V.length+'</b>방문</div><div class="stat"><b>'+Object.keys(ids).length+'</b>학생 수</div><div class="stat"><b>'+(V.length?Math.round(inj/V.length*100):0)+'%</b>외상·피부</div><div class="stat"><b>'+V.filter(v=>v.med).length+'</b>약 요청</div><div class="stat"><b>'+avg+'</b>평균 응답(분)</div></div><div class="card"><h2>부위별</h2>'+bars(by(v=>v.part),PARTS)+'</div><div class="card"><h2>증상별</h2>'+bars(by(v=>v.s),SY)+'</div><div class="card"><h2>시간대별</h2>'+bars(by(v=>v.t.slice(11,13)),hrs)+'</div><div class="card"><h2>결과별</h2>'+bars(by(v=>v.kind==="man"?v.r:""),RS)+'</div>'},
+ return '<div class="card"><div class="row" style="margin:0 0 8px"><h2 style="margin:0;flex:1">답을 기다리는 요청 '+u.length+'건</h2>'+(sndOn()?'<span class="note">'+ic("bell")+' 알림 소리 켜짐</span>':'<button class="btn red" data-act="snd">'+ic("bell-off")+' 알림 소리 켜기</button>')+'</div>'+
+ (u.length?u.map(v=>{const opts=DEC[v.kind]||DEC.sym;return '<div class="card'+(v.urg||rf(v)?" urg":"")+'" style="margin:8px 0">'+tag(v.kind)+(rf(v)?' <span class="tag rf">주의</span>':'')+' '+who(v)+'<br>'+(what(v)?'<b>'+what(v)+'</b><br>':'')+'<span class="note">'+esc(v.t.slice(11,16))+' ('+ago(v.ts)+')'+(v.x.length?" · 학생이 한 것: "+esc(v.x.join(", ")):"")+'</span>'+
+  (v.med?'<div style="margin-top:6px"><b>'+ic("pill")+' '+esc(v.med.join(", "))+'</b><br><span class="note" style="'+(v.fl.some(f=>f!=="해당 없음")?"color:var(--red);font-weight:700":"")+'">확인할 점: '+esc(v.fl.join(", "))+'</span></div>':'')+
+  '<input type="text" id="msg_'+esc(v._id)+'" placeholder="학생에게 보낼 한마디 (선택)" maxlength="80" style="margin-top:8px"><div class="row">'+opts.map(o=>'<button class="btn'+(o[0]===opts[0][0]?"":" ghost")+'" data-dec="'+o[0]+'" data-vid="'+esc(v._id)+'">'+esc(o[1])+'</button>').join("")+'<button class="btn ghost" data-ack="'+esc(v._id)+'">확인만</button></div></div>'}).join(""):'<p class="note">기다리는 요청이 없어요. 학생 기기에서 요청을 보내면 여기에 바로 떠요.</p>')+
+ (done.length?'<h3 style="margin-top:16px">오늘 답한 요청</h3>'+done.map(v=>'<div class="note">'+esc(v.t.slice(11,16))+' · '+who(v)+' · '+esc(kn(v.kind))+' → <b>'+esc(v.st)+'</b>'+(v.at?' ('+Math.max(0,Math.round((v.at-v.ts)/60000))+'분 만에)':'')+'</div>').join(""):'')+
+ '<p class="note" style="margin-top:12px">이 화면을 열어 두는 동안 새 요청이 오면 소리, 진동, 화면 깜빡임으로 알려요. 화면이 꺼지거나 브라우저를 닫으면 알림이 오지 않아요.</p>'+errP()+'</div>'},
+list(){const l=V.filter(v=>!S.flt||v.s===S.flt).slice().reverse(),opts=[...new Set(SY.concat(V.map(v=>v.s).filter(Boolean)))];
+ return '<div class="card"><div class="row" style="margin:0 0 10px"><select id="flt" style="max-width:240px"><option value="">모든 증상</option>'+opts.map(s=>'<option'+(S.flt===s?" selected":"")+'>'+esc(s)+'</option>').join("")+'</select><label><input type="checkbox" id="nm"'+(S.nm?" checked":"")+'> 이름 표시</label><button class="btn ghost" data-act="copy">시트용으로 복사</button>'+(S.cf?'<span class="note">정말 모두 삭제할까요? 되돌릴 수 없어요.</span><button class="btn red" data-act="clearyes">삭제</button><button class="btn ghost" data-act="clearno">취소</button>':'<button class="btn ghost" data-act="clear">기록 전체 삭제</button>')+'<span class="note">'+esc(S.toast)+'</span></div><div class="scroll"><table><tr><th>일시</th><th>학번</th>'+(S.nm?'<th>이름</th>':'')+'<th>종류</th><th>부위·증상</th><th>한 것·처치</th><th>결과·답</th><th>메모</th></tr>'+l.map(v=>'<tr><td>'+esc(v.t.slice(5,16).replace("T"," "))+'</td><td>'+esc(v.id)+'</td>'+(S.nm?'<td>'+esc(nm(v.id))+'</td>':'')+'<td>'+tag(v.kind)+'</td><td>'+what(v)+'</td><td>'+esc(v.x.join(", ")+(v.med?" / 약: "+v.med.join(", "):""))+'</td><td>'+(v.kind==="man"?esc(v.r):pill(v))+'</td><td>'+esc((v.m||"")+(v.tm?" / 선생님: "+v.tm:""))+'</td></tr>').join("")+'</table></div>'+(l.length?'':'<p class="note">기록이 없어요.</p>')+'</div>'},
+stat(){const hrs=["08","09","10","11","12","13","14","15","16","17","18","19","20","21"],inj=V.filter(v=>INJ.includes(v.s)).length,ids=by(v=>v.id),an=V.filter(v=>v.at&&v.kind!=="man"),avg=an.length?(an.reduce((s,v)=>s+(v.at-v.ts),0)/an.length/60000).toFixed(1):"-";
+ return '<div class="stats"><div class="stat"><b>'+V.length+'</b>방문</div><div class="stat"><b>'+Object.keys(ids).length+'</b>학생 수</div><div class="stat"><b>'+(V.length?Math.round(inj/V.length*100):0)+'%</b>다침·상처</div><div class="stat"><b>'+V.filter(v=>v.med).length+'</b>약 요청</div><div class="stat"><b>'+avg+'</b>평균 응답(분)</div></div><div class="card"><h2>부위별</h2>'+bars(by(v=>v.part),PN)+'</div><div class="card"><h2>증상별</h2>'+bars(by(v=>v.s))+'</div><div class="card"><h2>시간대별</h2>'+bars(by(v=>v.t.slice(11,13)),hrs)+'</div><div class="card"><h2>결과별</h2>'+bars(by(v=>v.kind==="man"?v.r:""),RS)+'</div>'},
 new(){return '<div class="card"><h2>1. 학생 찾기</h2><input type="text" id="q" placeholder="학번 또는 이름 검색" autocomplete="off"><div id="res">'+picks("")+'</div></div>'+
- '<div class="card"><h2>2. 부위</h2>'+chips(PARTS,S.p,"p")+'<h2 style="margin-top:14px">3. 증상</h2>'+chips(SY,S.s,"s")+'</div>'+
- (S.s?'<div class="card"><h2>4. 처치 <span class="note">(자주 쓰는 처치 묶음)</span></h2>'+chips(TX[S.s],S.x,"x",1)+'</div>':'')+
+ '<div class="card"><h2>2. 부위</h2>'+chips(PN,S.p,"p")+'<h2 style="margin-top:14px">3. 증상</h2>'+chips(SY,S.s,"s")+'</div>'+
+ '<div class="card"><h2>4. 처치 <span class="note">(해당하는 것 모두)</span></h2>'+chips(TEACH,S.x,"x",1)+'</div>'+
  '<div class="card"><h2>5. 결과</h2>'+chips(RS,S.r,"r")+'<h3 style="margin-top:14px">메모 <span class="note">(꼭 필요한 내용만 짧게)</span></h3><textarea id="memo" rows="2">'+esc(S.m)+'</textarea><div class="row"><button class="btn" data-act="save">저장</button><span class="note">'+esc(S.toast)+'</span></div></div>'},
 set(){return '<div class="card"><h2>명렬표</h2><p>지금 등록된 학생: <b>'+RC+'명</b></p><p class="note">"학번,이름" 형식의 CSV 파일을 올리면 서버에 저장돼요. 같은 학번은 새 이름으로 덮어써요. 명렬표는 이 페이지 코드에 들어 있지 않아서, 로그인한 관리자만 전체를 볼 수 있어요.</p><input type="file" id="rfile" accept=".csv,text/csv,text/plain"><p class="note">'+esc(S.rmsg||"")+'</p></div>'+
  '<div class="card"><h2>학생이 요청할 수 있는 약 목록</h2><p class="note">학교가 승인한 항목만 한 줄에 하나씩 적어요. 약의 양(용량)은 앱에 적지 않아요. 아래는 예시이니 학교 목록으로 바꿔 주세요.</p><textarea id="medl" rows="6">'+esc(MEDS.join("\n"))+'</textarea><div class="row"><button class="btn" data-act="medsave">저장</button><span class="note">'+esc(S.toast)+'</span></div></div>'+errP()}
 };
 
 /* ---- 학생(키오스크) 화면 ---- */
-function medView(){return '<h2 class="c">💊 어떤 약이 필요해요?</h2><p class="note c">선생님이 확인하고 승인하면 선생님께 직접 받아요. 약의 양은 선생님이 알려줘요.</p><div class="chips" style="justify-content:center">'+(MEDS.length?MEDS.map((x,i)=>'<button class="chip'+(S.md.indexOf(x)>-1?" on":"")+'" data-md="'+i+'">'+esc(x)+'</button>').join(""):'<span class="note">등록된 약이 없어요. 선생님께 직접 말해요.</span>')+'</div><h3 class="c" style="margin-top:18px">선생님이 알아야 해요 (꼭 골라요)</h3><div class="chips" style="justify-content:center">'+FLX.map((x,i)=>'<button class="chip'+(S.fl.indexOf(x)>-1?" on":"")+'" data-fl="'+i+'">'+esc(x)+'</button>').join("")+'</div><p class="note c">숨쉬기 힘들거나 정신이 흐릿하면 약이 아니라 응급이에요. 아래 빨간 버튼을 눌러요.</p><div class="row" style="justify-content:center"><button class="btn" data-act="medsend">선생님께 요청 보내기</button></div><p class="note c">'+esc(S.toast)+'</p>'}
-function myView(){return '<h2 class="c">'+esc(nm(S.sid))+' 학생의 오늘 요청</h2>'+myReq(S.sid).slice(-5).reverse().map(v=>'<div class="card"><b>'+KL[v.kind]+'</b> '+(what(v)?what(v)+' ':'')+(v.med?'· '+esc(v.med.join(", "))+' ':'')+'<span class="note">'+esc(v.t.slice(11,16))+'</span> '+pill(v)+'<p style="margin:6px 0">'+esc(v.msg||"아직 선생님이 확인 중이에요.")+(v.tm?'<br>💬 선생님 메시지: '+esc(v.tm):'')+'</p></div>').join("")+'<div class="row" style="justify-content:center"><button class="btn" data-act="newsym">새로 아파요</button></div>'}
+function medView(){return '<p class="crumb">'+esc(S.pt)+' · '+esc(S.sym)+'</p><h2 class="c">어떤 약이 필요해요?</h2><p class="note c">선생님이 확인하고 승인하면 선생님께 직접 받아요. 약의 양은 선생님이 알려줘요.</p><div class="chips" style="justify-content:center">'+(MEDS.length?MEDS.map((x,i)=>'<button class="chip'+(S.md.indexOf(x)>-1?" on":"")+'" data-md="'+i+'">'+esc(x)+'</button>').join(""):'<span class="note">등록된 약이 없어요. 선생님께 직접 말해요.</span>')+'</div><h3 class="c" style="margin-top:18px">선생님이 알아야 해요 (꼭 골라요)</h3><div class="chips" style="justify-content:center">'+FLX.map((x,i)=>'<button class="chip'+(S.fl.indexOf(x)>-1?" on":"")+'" data-fl="'+i+'">'+esc(x)+'</button>').join("")+'</div><p class="note c">숨쉬기 힘들거나 정신이 흐릿하면 약이 아니라 응급이에요. 아래 빨간 버튼을 눌러요.</p><div class="row" style="justify-content:center"><button class="btn" data-act="medsend">선생님께 요청 보내기</button></div><p class="note c">'+esc(S.toast)+'</p>'+backBtn()}
+function myView(){return '<h2 class="c">'+esc(nm(S.sid))+' 학생의 오늘 요청</h2>'+myReq(S.sid).slice(-5).reverse().map(v=>'<div class="card">'+tag(v.kind)+' '+(what(v)?what(v)+' ':'')+(v.med?'· '+esc(v.med.join(", "))+' ':'')+'<span class="note">'+esc(v.t.slice(11,16))+'</span> '+pill(v)+'<p style="margin:6px 0">'+esc(v.msg||"아직 선생님이 확인 중이에요.")+(v.tm?'<br>선생님 메시지: '+esc(v.tm):'')+'</p></div>').join("")+'<div class="row" style="justify-content:center"><button class="btn" data-act="newsym">새로 아파요</button></div>'}
 function waitView(){const v=findV(S.wait);if(!v)return '<p class="note c">요청을 찾지 못했어요.</p><div class="row" style="justify-content:center"><button class="btn" data-act="home">처음으로</button></div>';
- let h=v.kind==="sos"?'<div class="card urg c"><h2 style="color:var(--red)">🚨 선생님께 알렸어요</h2><p style="font-size:20px;margin:0"><b>지금 주변 선생님께 직접 알리고, 119에 전화하세요.</b><br>혼자 이동하지 마세요.</p></div>':'';
- if(!v.dec)h+='<div class="card c"><h2 class="dots">선생님 답을 기다리고 있어요</h2><p>'+esc(nm(v.id))+' · '+KL[v.kind]+(what(v)?' · '+what(v):'')+(v.med?' · '+esc(v.med.join(", ")):'')+'</p><p class="note">'+(LINK==="live"?'선생님이 답하면 이 화면에 바로 뜨고 소리가 나요.':'서버에 연결하는 중이에요. 연결되면 바로 보내져요.')+'</p>'+errP()+'</div>';
- else h+='<div class="card ans"><h2>✅ '+esc(v.st)+'</h2><p style="font-size:21px;margin:0 0 8px"><b>'+esc(v.msg)+'</b></p>'+(v.tm?'<p style="font-size:18px;margin:0">💬 선생님 메시지: '+esc(v.tm)+'</p>':'')+'</div>';
+ let h=v.kind==="sos"?'<div class="card urg c"><h2 style="color:var(--red)">선생님께 알렸어요</h2><p style="font-size:20px;margin:0"><b>지금 주변 선생님께 직접 알리고, 119에 전화하세요.</b><br>혼자 이동하지 마세요.</p></div>':'';
+ if(!v.dec)h+='<div class="card c"><h2 class="dots">선생님 답을 기다리고 있어요</h2><p>'+esc(nm(v.id))+' · '+esc(kn(v.kind))+(what(v)?' · '+what(v):'')+(v.med?' · '+esc(v.med.join(", ")):'')+'</p><p class="note">'+(LINK==="live"?'선생님이 답하면 이 화면에 바로 뜨고 소리가 나요.':'서버에 연결하는 중이에요. 연결되면 바로 보내져요.')+'</p>'+errP()+'</div>';
+ else h+='<div class="card ans"><h2>'+ic("circle-check")+esc(v.st)+'</h2><p style="font-size:21px;margin:0 0 8px"><b>'+esc(v.msg)+'</b></p>'+(v.tm?'<p style="font-size:18px;margin:0">'+ic("message-circle")+' 선생님 메시지: '+esc(v.tm)+'</p>':'')+'</div>';
  return h+'<div class="row" style="justify-content:center"><button class="btn" data-act="home">처음으로</button></div>'+(v.kind==="sos"?'':sosBtn())}
 const K={
 stu(){let h="";
  if(S.step==="id")h='<h2 class="c">학번을 눌러요</h2>'+keypad();
  else if(S.step==="ok")h='<h2 class="c">'+esc(nm(S.sid))+' 학생이 맞나요?</h2><div class="row" style="justify-content:center"><button class="btn" data-act="yes">맞아요</button><button class="btn ghost" data-act="no">아니에요</button></div>';
  else if(S.step==="my")h=myView();
- else if(S.step==="part")h='<h2 class="c">어디가 아픈가요?</h2><div class="big sm">'+PARTS.map((x,i)=>'<button class="tile" data-pt="'+i+'">'+esc(x)+'</button>').join("")+'</div>';
- else if(S.step==="sym")h='<p class="note c">아픈 곳: '+esc(S.pt)+'</p><h2 class="c">어떻게 아픈가요?</h2><div class="big">'+SY.map((x,i)=>'<button class="tile" data-ss="'+i+'"><span>'+SI[x]+'</span>'+esc(x)+'</button>').join("")+'</div>';
+ else if(S.step==="part")h='<h2 class="c">어디가 아픈가요?</h2><div class="big">'+PARTS.map((p,i)=>'<button class="tile" data-pt="'+i+'">'+fig(p[1])+'<span>'+esc(p[0])+'</span></button>').join("")+'</div>';
+ else if(S.step==="sym")h='<p class="crumb">아픈 곳: '+esc(S.pt)+'</p><h2 class="c">어떻게 아픈가요?</h2><div class="big">'+PARTS[S.pi][2].map((x,i)=>'<button class="tile" data-ss="'+i+'"><span class="ib">'+ic(SYI[x][1])+'</span><span>'+esc(x)+'</span></button>').join("")+'</div>'+backBtn();
  else if(S.step==="med")h=medView();
- else h='<p class="note c">'+esc(S.pt)+' · '+esc(SY[S.ss])+'</p><h2 class="c">받은 처치를 모두 골라요</h2><div class="chips" style="justify-content:center">'+TXL().map((x,i)=>'<button class="chip'+(S.sx.indexOf(x)>-1?" on":"")+'" data-tx="'+i+'">'+esc(x)+'</button>').join("")+'</div><div class="row" style="justify-content:center;margin-top:18px"><button class="btn" data-act="submit">선생님께 알리기</button><button class="btn ghost" data-act="med">💊 약을 요청해요</button></div>';
+ else h='<p class="crumb">'+esc(S.pt)+' · '+esc(S.sym)+'</p><h2 class="c">지금까지 한 것을 골라요</h2><p class="note c">선생님이 판단할 때 참고해요. 여러 개 골라도 돼요.</p>'+
+  (rf({s:S.sym,part:S.pt})?'<div class="alert">'+ic("alert-triangle")+'<span>숨이 차거나, 많이 붓거나, 움직이기 힘들면 기다리지 말고 아래 빨간 응급 버튼을 눌러요.</span></div>':'')+
+  '<div class="chips" style="justify-content:center">'+DIDL().map((x,i)=>'<button class="chip'+(S.sx.indexOf(x)>-1?" on":"")+'" data-tx="'+i+'">'+esc(x)+'</button>').join("")+'</div><div class="row" style="justify-content:center;margin-top:18px"><button class="btn" data-act="submit">선생님께 알리기</button><button class="btn ghost" data-act="med">'+ic("pill")+' 약을 요청해요</button></div>'+backBtn();
  return h+sosBtn()},
-login(){return '<div class="card" style="max-width:420px;margin:18px auto"><h2>관리자 로그인</h2><p class="note">Firebase에 등록된 관리자 이메일로 로그인해요.</p><input type="email" id="lem" placeholder="이메일" autocomplete="username" style="width:100%;font:inherit;font-size:16px;padding:10px 12px;border:2px solid var(--bd);border-radius:12px;background:var(--card);color:var(--tx);margin-bottom:8px"><input type="password" id="lpw" placeholder="비밀번호" autocomplete="current-password" style="width:100%;font:inherit;font-size:16px;padding:10px 12px;border:2px solid var(--bd);border-radius:12px;background:var(--card);color:var(--tx)"><div class="row"><button class="btn" data-act="login"'+(S.busy?" disabled":"")+'>'+(S.busy?"확인 중…":"로그인")+'</button><button class="btn ghost" data-act="home">취소</button></div><p class="note err">'+esc(S.toast)+'</p></div>'},
+login(){return '<div class="card" style="max-width:420px;margin:18px auto"><h2>관리자 로그인</h2><p class="note">Firebase에 등록된 관리자 이메일로 로그인해요.</p><input type="email" id="lem" placeholder="이메일" autocomplete="username" style="margin-bottom:8px"><input type="password" id="lpw" placeholder="비밀번호" autocomplete="current-password"><div class="row"><button class="btn" data-act="login"'+(S.busy?" disabled":"")+'>'+(S.busy?"확인 중…":"로그인")+'</button><button class="btn ghost" data-act="home">취소</button></div><p class="note err">'+esc(S.toast)+'</p></div>'},
 wait:waitView
 };
 
@@ -228,7 +309,7 @@ wait:waitView
 function render(soft){const keep={},ae=document.activeElement,fid=ae&&ae.id,y=window.scrollY,a=S.mode==="adm",n=V.filter(v=>v.u).length;let ss=null;
  if(soft){document.querySelectorAll("#app input[id]:not([type=checkbox]):not([type=file]),#app textarea[id]").forEach(e=>{keep[e.id]=e.value});try{if(fid)ss=[ae.selectionStart,ae.selectionEnd]}catch(e){}}
  document.title=(a&&n?"("+n+") ":"")+"건강 길잡이 키오스크";
- $("live").textContent=LINK==="live"?(S.slow?"연결 확인 중":"● 실시간 연결"):LINK==="err"?"⚠ 연결 안 됨":"연결 중…";
+ $("live").innerHTML=LINK==="live"?(S.slow?'<i class="dot"></i>연결 확인 중':'<i class="dot on"></i>실시간 연결'):LINK==="err"?'<i class="dot bad"></i>연결 안 됨':'<i class="dot"></i>연결 중…';
  $("hd").className=S.flash?"flash":"";
  $("hb").style.display=S.mode==="stu"&&S.step==="id"?"none":"";$("hb").textContent=a?"로그아웃":"처음으로";
  $("nav").innerHTML=a?TABS.map(t=>'<button class="tab'+(S.tab===t[0]?" on":"")+'" data-tab="'+t[0]+'">'+t[1]+(t[0]==="alert"&&n?'<span class="badge">'+n+'</span>':'')+'</button>').join(""):"";
@@ -236,7 +317,7 @@ function render(soft){const keep={},ae=document.activeElement,fid=ae&&ae.id,y=wi
  if(soft){for(const k in keep){const e=$(k);if(e)e.value=keep[k]}const q=$("q");if(q&&q.value)$("res").innerHTML=picks(q.value.trim());if(fid&&$(fid)){$(fid).focus({preventScroll:true});try{if(ss)$(fid).setSelectionRange(ss[0],ss[1])}catch(e){}}window.scrollTo(0,y)}
  else idle()}
 const paint=()=>render(true);
-function reset(){Object.assign(S,{mode:"stu",step:"id",kp:"",sid:"",pt:"",ss:0,sx:[],md:[],fl:[],toast:"",wait:"",err:"",busy:false});clearTimeout(tmr)}
+function reset(){Object.assign(S,{mode:"stu",step:"id",kp:"",sid:"",pi:-1,pt:"",sym:"",sx:[],md:[],fl:[],toast:"",wait:"",err:"",busy:false});clearTimeout(tmr)}
 function idle(){clearTimeout(tmr);if(S.mode==="adm")return;tmr=setTimeout(()=>{reset();render()},S.mode==="wait"?180000:60000)}
 function copy(txt){const ok=()=>{S.toast="복사했어요. 시트에 붙여 넣으세요.";render()},fb=()=>{const a=document.createElement("textarea");a.value=txt;document.body.appendChild(a);a.select();try{document.execCommand("copy");ok()}catch(e){S.toast="복사에 실패했어요.";render()}document.body.removeChild(a)};try{navigator.clipboard.writeText(txt).then(ok,fb)}catch(e){fb()}}
 function send(v){create(v);S.mode="wait";S.wait=v._id;S.err="";render()}
@@ -252,36 +333,37 @@ document.addEventListener("click",e=>{unlock();const t=e.target.closest("[data-t
  if(d.tab){S.tab=d.tab;S.toast="";render();window.scrollTo(0,0);return}
  if(d.pid){S.id=S.id===d.pid?"":d.pid;const q=$("q").value;S.m=$("memo")?$("memo").value:S.m;render();$("q").value=q;$("res").innerHTML=picks(q.trim());window.scrollTo(0,y);return}
  if(d.k){const i=+d.i;S.m=$("memo")?$("memo").value:S.m;const qq=$("q")?$("q").value:"";
-  if(d.k==="s"){z=SY[i];S.s=S.s===z?"":z;S.x=[]}else if(d.k==="p"){z=PARTS[i];S.p=S.p===z?"":z}else if(d.k==="x"){z=TX[S.s][i];p=S.x.indexOf(z);p>-1?S.x.splice(p,1):S.x.push(z)}else S.r=S.r===RS[i]?"":RS[i];
+  if(d.k==="s"){z=SY[i];S.s=S.s===z?"":z}else if(d.k==="p"){z=PN[i];S.p=S.p===z?"":z}else if(d.k==="x"){z=TEACH[i];p=S.x.indexOf(z);p>-1?S.x.splice(p,1):S.x.push(z)}else S.r=S.r===RS[i]?"":RS[i];
   S.toast="";render();if($("q")){$("q").value=qq;$("res").innerHTML=picks(qq.trim())}window.scrollTo(0,y);return}
  if(d.n!==undefined){if(S.kp.length<5)S.kp+=d.n;S.toast="";render();return}
- if(d.pt!==undefined){S.pt=PARTS[+d.pt];S.step="sym";render();window.scrollTo(0,0);return}
- if(d.ss!==undefined){S.ss=+d.ss;S.sx=[];S.step="tx";render();window.scrollTo(0,0);return}
- if(d.tx!==undefined){z=TXL()[+d.tx];p=S.sx.indexOf(z);p>-1?S.sx.splice(p,1):S.sx.push(z);render();return}
+ if(d.pt!==undefined){S.pi=+d.pt;S.pt=PARTS[S.pi][0];S.step="sym";render();window.scrollTo(0,0);return}
+ if(d.ss!==undefined){S.sym=PARTS[S.pi][2][+d.ss];S.sx=[];S.step="tx";render();window.scrollTo(0,0);return}
+ if(d.tx!==undefined){z=DIDL()[+d.tx];if(z===NONE)S.sx=S.sx.indexOf(NONE)>-1?[]:[NONE];else{S.sx=S.sx.filter(x=>x!==NONE);p=S.sx.indexOf(z);p>-1?S.sx.splice(p,1):S.sx.push(z)}render();return}
  if(d.md!==undefined){z=MEDS[+d.md];p=S.md.indexOf(z);p>-1?S.md.splice(p,1):S.md.push(z);S.toast="";render();return}
  if(d.fl!==undefined){z=FLX[+d.fl];p=S.fl.indexOf(z);if(z==="해당 없음")S.fl=p>-1?[]:[z];else{S.fl=S.fl.filter(x=>x!=="해당 없음");p>-1?S.fl.splice(S.fl.indexOf(z),1):S.fl.push(z)}S.toast="";render();return}
  if(d.dec!==undefined){v=findV(d.vid);if(!v)return;const c=(DEC[v.kind]||DEC.sym).find(o=>o[0]===d.dec),mi=$("msg_"+v._id);
   patch(v,{st:c[1],msg:c[2],tm:mi?mi.value.trim().slice(0,80):"",dec:c[0],u:false,r:kn(v.kind)+" → "+c[1],at:Date.now()});paint();return}
  if(d.ack!==undefined){v=findV(d.ack);if(!v)return;patch(v,{u:false,st:"확인함",msg:"선생님이 확인했어요.",dec:"ack",r:"확인함",at:Date.now()});paint();return}
  if(a==="home"){const wasAdm=S.mode==="adm";reset();if(wasAdm&&AU)F.signOut(AU);render()}
+ else if(a==="back"){S.toast="";if(S.step==="med")S.step="tx";else if(S.step==="tx")S.step="sym";else S.step="part";render();window.scrollTo(0,0)}
  else if(a==="snd"){unlock();setTimeout(()=>{tone(880,0,.15);paint()},80)}
  else if(a==="del"){S.kp=S.kp.slice(0,-1);render()}
  else if(a==="ok"){const k=S.kp;
   if(k===ADMIN_CODE){S.kp="";S.toast="";if(ISADM){S.mode="adm";S.tab="alert"}else S.mode="login";render();return}
   if(k.length!==5){S.toast="학번 5자리를 눌러 주세요.";render();return}
   S.toast="확인 중…";render();
-  lookup(k).then(n=>{if(S.kp!==k)return;if(n){S.sid=k;S.kp="";S.step="ok";S.toast=""}else S.toast="명렬표에 없는 학번이에요.";render()},()=>{S.toast="서버에 연결하는 중이에요. 잠시 뒤 다시 눌러 주세요.";render()})}
+  lookup(k).then(n=>{if(S.kp!==k)return;if(n){S.sid=k;S.kp="";S.step="ok";S.toast=""}else S.toast="명렬표에 없는 학번이에요.";render()},er=>{S.toast=er&&er.code?errMsg(er):"서버에 연결하는 중이에요. 잠시 뒤 다시 눌러 주세요.";render()})}
  else if(a==="login"){const em=($("lem").value||"").trim(),pw=$("lpw").value||"";if(!em||!pw){S.toast="이메일과 비밀번호를 넣어 주세요.";paint();return}if(!F){S.toast="서버에 연결하는 중이에요.";paint();return}
   S.busy=true;S.toast="";paint();F.signInWithEmailAndPassword(AU,em,pw).then(()=>{S.busy=false},er=>{S.busy=false;S.toast=errMsg(er);paint()})}
  else if(a==="yes"){S.step=myReq(S.sid).length?"my":"part";render()}
  else if(a==="no"){S.sid="";S.kp="";S.step="id";render()}
  else if(a==="newsym"){S.step="part";render()}
  else if(a==="med"){S.step="med";S.md=[];S.fl=[];S.toast="";render()}
- else if(a==="submit"){v=base("sym");v.part=S.pt;v.s=SY[S.ss];v.x=S.sx.length?S.sx.slice():["처치 없음"];v.r="답 기다림";send(v)}
- else if(a==="medsend"){if(!S.md.length||!S.fl.length){S.toast="약과 선생님이 알아야 할 점을 골라 주세요.";render();return}v=base("med");v.part=S.pt;v.s=SY[S.ss];v.x=S.sx.length?S.sx.slice():["처치 없음"];v.med=S.md.slice();v.fl=S.fl.slice();v.r="답 기다림";send(v)}
+ else if(a==="submit"){v=base("sym");v.part=S.pt;v.s=S.sym;v.x=S.sx.length?S.sx.slice():[NONE];v.r="답 기다림";send(v)}
+ else if(a==="medsend"){if(!S.md.length||!S.fl.length){S.toast="약과 선생님이 알아야 할 점을 골라 주세요.";render();return}v=base("med");v.part=S.pt;v.s=S.sym;v.x=S.sx.length?S.sx.slice():[NONE];v.med=S.md.slice();v.fl=S.fl.slice();v.r="답 기다림";send(v)}
  else if(a==="sos"){v=base("sos");v.id=S.sid||"미확인";v.s="응급(학생 호출)";v.part=S.pt;v.urg=true;v.r="응급";send(v)}
  else if(a==="save"){S.m=$("memo").value;if(!S.id||!S.s||!S.r){S.toast="학생, 증상, 결과를 선택해 주세요.";render();return}v=base("man");Object.assign(v,{id:S.id,part:S.p,s:S.s,x:S.x.slice(),r:S.r,m:S.m,u:false,st:""});create(v);Object.assign(S,{id:"",p:"",s:"",x:[],r:"",m:"",toast:"저장했어요."});render();window.scrollTo(0,0)}
- else if(a==="copy"){const rows=V.map(v=>[v.t.replace("T"," "),v.id,nm(v.id),kn(v.kind),v.part,v.s,v.x.join(", ")+(v.med?" / "+v.med.join(", "):""),v.kind==="man"?v.r:(v.st||"답 기다림"),(v.m||"")+(v.tm?" "+v.tm:"")].join("\t"));copy(["일시\t학번\t이름\t종류\t부위\t증상\t처치\t결과·답\t메모"].concat(rows).join("\n"))}
+ else if(a==="copy"){const rows=V.map(v=>[v.t.replace("T"," "),v.id,nm(v.id),kn(v.kind),v.part,v.s,v.x.join(", ")+(v.med?" / "+v.med.join(", "):""),v.kind==="man"?v.r:(v.st||"답 기다림"),(v.m||"")+(v.tm?" "+v.tm:"")].join("\t"));copy(["일시\t학번\t이름\t종류\t부위\t증상\t한 것·처치\t결과·답\t메모"].concat(rows).join("\n"))}
  else if(a==="clear"){S.cf=true;render()}
  else if(a==="clearno"){S.cf=false;render()}
  else if(a==="clearyes"){const all=V.slice();S.cf=false;S.toast="삭제하는 중…";render();all.reduce((pr,x)=>pr.then(()=>F.deleteDoc(F.doc(DB,"visits",x._id))),Promise.resolve()).then(()=>{S.toast="모두 삭제했어요.";paint()},werr)}
@@ -291,6 +373,7 @@ document.addEventListener("input",e=>{if(e.target.id==="q")$("res").innerHTML=pi
 document.addEventListener("change",e=>{const t=e.target;if(t.id==="flt"){S.flt=t.value;render()}if(t.id==="nm"){S.nm=t.checked;render()}if(t.id==="rfile"&&t.files&&t.files[0])uploadRoster(t.files[0])});
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&S.mode==="login"&&(e.target.id==="lem"||e.target.id==="lpw")){e.preventDefault();const b=document.querySelector('[data-act=login]');if(b)b.click()}});
 setInterval(()=>{if(S.mode==="adm"&&S.tab==="alert")paint()},60000);
+$("logo").innerHTML=ic("stethoscope");
 render();
 connect();
 </script>

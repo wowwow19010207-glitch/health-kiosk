@@ -164,19 +164,37 @@ const KL={sym:"증상",med:"약 요청",sos:"응급",man:"직접 기록"};
 const SCHOOL="부산광역시 금정구 체육공원로 154, 브니엘고등학교";
 const RED=["숨쉬기 힘들어요","쓰러졌어요·정신이 흐려요","피가 멈추지 않아요","경련(발작)을 해요","가슴이 심하게 아파요","얼굴·입술이 붓고 숨이 막혀요","머리를 세게 부딪히고 토하거나 어지러워요","심하게 다쳐 움직일 수 없어요"];
 const NORED="위험 증상 없음";
-const ER=[
- {n:"세웅병원 응급실",a:"부산 금정구 서동로 162",t:"051-500-9700",km:4.5,d:"금정구 안에서 가장 가까운 24시간 응급실"},
- {n:"대동병원 응급실",a:"부산 동래구 충렬대로 187",t:"051-554-1233",km:6,d:"지역응급의료센터 · 24시간"},
- {n:"광혜병원 응급실",a:"부산 동래구 충렬대로 96",t:"051-503-2111",km:6,d:"지역응급의료기관 · 24시간"}
+/* 병원 목록: 관리자 설정 탭에서 고치면 서버(cfg/hosp)에 저장돼 모든 기기에 반영돼요. 아래는 처음 기본값. */
+const HDEPTS=["응급실","내과","정형외과","외과","이비인후과","안과","피부과","치과","신경과"];
+const DEF_HOSP=[
+ {n:"세웅병원 응급실",a:"부산 금정구 서동로 162",t:"051-500-9700",d:["응급실"],x:"금정구 안에서 가장 가까운 24시간 응급실",km:4.5},
+ {n:"대동병원 응급실",a:"부산 동래구 충렬대로 187",t:"051-554-1233",d:["응급실"],x:"지역응급의료센터 · 24시간",km:6},
+ {n:"광혜병원 응급실",a:"부산 동래구 충렬대로 96",t:"051-503-2111",d:["응급실"],x:"지역응급의료기관 · 24시간",km:6},
+ {n:"남산내과의원",a:"부산 금정구 중앙대로 1917 (구서동)",t:"051-582-9461",d:["내과"],x:"신경과도 함께 진료",km:1.2},
+ {n:"속시원내과의원",a:"부산 금정구 금강로 441, 이강빌딩 4층 (구서동)",t:"051-715-8250",d:["내과"],x:"",km:1.5},
+ {n:"금정이비인후과의원",a:"부산 금정구 중앙대로 1937 (구서동)",t:"",d:["이비인후과"],x:"",km:1.2},
+ {n:"단골병원",a:"부산 금정구 중앙대로 1829 (구서동)",t:"",d:["정형외과","외과"],x:"구서역 바로 앞",km:1.5},
+ {n:"엘(L)피부과의원",a:"부산 금정구 중앙대로 1943, 8층 (구서동)",t:"",d:["피부과"],x:"",km:1.2},
+ {n:"남산안과의원",a:"부산 금정구 중앙대로 1941 (구서동)",t:"",d:["안과"],x:"",km:1.2}
 ];
-const ERDATE="2026-12-17";
+let HOSP=DEF_HOSP.map(h=>Object.assign({},h)),HDATE="2026-12-17";
+function normH(h){h=h||{};return{n:String(h.n||"").slice(0,60),a:String(h.a||"").slice(0,120),t:String(h.t||"").slice(0,20),d:(Array.isArray(h.d)?h.d.map(String):[]).slice(0,5),x:String(h.x||"").slice(0,60),km:Math.max(0,Number(h.km)||0)}}
+const ER_LIST=()=>HOSP.filter(h=>h.d.includes("응급실"));
+/* ---- 증상별 진료과와 근처 병원 (테스트용, 공개 자료 기준 2026-12-17) ---- */
+const DEPT={"두통":"내과","어지러움":"내과","타박상(부딪힘)":"정형외과","상처(긁힘·베임)":"외과","코피":"이비인후과","눈 불편함(충혈·이물감)":"안과","콧물·코막힘":"이비인후과","귀 통증":"이비인후과","치통·입 안 상처":"치과","목 아픔(인후통)":"이비인후과","기침":"이비인후과","결림·근육통":"정형외과","가슴 통증·답답함":"내과","복통":"내과","메스꺼움·구토":"내과","설사":"내과","허리 통증":"정형외과","삠(염좌)":"정형외과","골절 의심":"정형외과","끼임":"정형외과","화상":"외과","물집·피부 염증":"피부과","가려움·두드러기":"피부과","발열·오한":"내과","몸살·피로":"내과","기타":"내과"};
+const DWHY={"내과":"열, 배, 머리, 몸살처럼 몸 안쪽이 아플 때 가요.","정형외과":"뼈, 근육, 관절을 다치거나 아플 때 가요.","외과":"상처를 꿰매거나 소독·치료가 필요할 때 가요.","이비인후과":"귀, 코, 목이 아프거나 감기 증상일 때 가요.","안과":"눈이 아프거나 빨갛거나 뭐가 들어갔을 때 가요.","피부과":"피부가 가렵거나 붓거나 물집이 생겼을 때 가요.","치과":"이가 아프거나 입 안을 다쳤을 때 가요."};
+const moreHref=dp=>"https://map.kakao.com/link/search/"+encodeURIComponent("금정구 구서동 "+dp);
+function clinicBlock(sym){const dp=DEPT[sym];if(!dp)return "";const l=HOSP.filter(c=>c.d.includes(dp)).sort((a,b)=>(a.km||99)-(b.km||99));
+ return '<div class="card" style="text-align:left;margin-top:18px"><h3 style="display:flex;align-items:center;gap:8px;margin:0 0 4px">'+ic("building-hospital")+' 병원에 간다면: <span class="tag" style="font-size:15px">'+esc(dp)+'</span></h3><p class="note" style="margin:0 0 10px">'+esc(DWHY[dp]||"")+' 병원은 선생님·보호자와 상의하고, 가기 전에 전화로 진료 시간을 확인해요.</p>'+
+ (l.length?l.map(c=>'<div style="border-top:1px solid var(--bd);padding:10px 0"><b>'+esc(c.n)+'</b>'+(c.x?' <span class="note">· '+esc(c.x)+'</span>':'')+'<br><span class="note">'+ic("map-pin")+' '+esc(c.a)+(c.km?' · 학교에서 약 '+c.km+'km':'')+(c.t?' · '+ic("phone")+' '+esc(c.t):'')+'</span><div class="row" style="margin-top:6px"><a class="btn ghost" style="min-height:40px;padding:8px 14px" href="'+mapHref(c)+'" target="_blank" rel="noopener">'+ic("map-pin")+' 길찾기</a></div></div>').join(""):'<p class="note">아직 등록된 병원이 없어요. 아래 지도에서 찾아봐요.</p>')+
+ '<div class="row" style="border-top:1px solid var(--bd);padding-top:10px"><a class="btn text" href="'+moreHref(dp)+'" target="_blank" rel="noopener">'+ic("external-link")+' 지도에서 근처 '+esc(dp)+' 더 찾기</a></div><p class="note" style="margin:4px 0 0">병원 정보 확인일 '+esc(HDATE)+' · 진료 시간은 바뀔 수 있어요.</p></div>'}
 const telHref=t=>"tel:"+t.replace(/[^0-9]/g,"");
-const mapHref=h=>"https://map.kakao.com/link/search/"+encodeURIComponent(h.n.replace(" 응급실","")+" "+h.a.replace("부산 ",""));
+const mapHref=h=>"https://map.kakao.com/link/search/"+encodeURIComponent(h.n.replace(" 응급실","")+" "+h.a.replace("부산 ","").replace(/\s*\(.*?\)/g,"").replace(/,.*$/,""));
 const TABS=[["alert","알림"],["list","방문 목록"],["stat","통계"],["new","새 기록"],["set","설정"]];
 let MEDS=["진통제(예시)","소화제(예시)","파스·연고(예시)","소독·밴드류(예시)"];
-let APP=null,MSG=null,PUSH={url:"",vapid:""},PTC=0,unP=null,unT=null,F=null,AU=null,DB=null,ME=null,ISADM=false,LINK="wait",firstAuth=true;
+let APP=null,MSG=null,PUSH={url:"",vapid:""},PTC=0,unP=null,unT=null,unH=null,F=null,AU=null,DB=null,ME=null,ISADM=false,LINK="wait",firstAuth=true;
 let VA=[],VM=[],PL=[],V=[],NM={},RC=0,seenA={},primedA=false,unA=[],unM=null,unC=null,ldT=null,tmr=null,AC=null;
-const S={mode:"stu",step:"id",pi:-1,pt:"",sym:"",md:[],fl:[],kp:"",sid:"",sx:[],tab:"alert",id:"",s:"",p:"",x:[],r:"",m:"",flt:"",nm:false,toast:"",wait:"",err:"",slow:false,flash:0,cf:false,busy:false,rmsg:"",pmsg:"",lv:0,tri:[]};
+const S={mode:"stu",step:"id",pi:-1,pt:"",sym:"",md:[],fl:[],kp:"",sid:"",sx:[],tab:"alert",id:"",s:"",p:"",x:[],r:"",m:"",flt:"",nm:false,toast:"",wait:"",err:"",slow:false,flash:0,cf:false,busy:false,rmsg:"",pmsg:"",lv:0,tri:[],hd:[],hmsg:"",hdc:-1,hrc:false};
 const $=i=>document.getElementById(i);
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const ic=n=>'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ICONS[n]||"")+'</svg>';
@@ -233,7 +251,8 @@ function listenMine(){if(unM)unM();
   if(S.wait){const o=findV(S.wait),w=nv.find(v=>v._id===S.wait);if(o&&w&&!o.dec&&w.dec)chime()}
   VM=nv;merge();paint()},e=>werr(e));
  if(!unC)unC=F.onSnapshot(F.doc(DB,"cfg","meds"),s=>{if(s.exists()){MEDS=arr((s.data()||{}).list);paint()}},()=>{});
- if(!unP)unP=F.onSnapshot(F.doc(DB,"cfg","push"),s=>{const d=s.exists()?(s.data()||{}):{};PUSH={url:String(d.url||""),vapid:String(d.vapid||"")};paint()},()=>{})}
+ if(!unP)unP=F.onSnapshot(F.doc(DB,"cfg","push"),s=>{const d=s.exists()?(s.data()||{}):{};PUSH={url:String(d.url||""),vapid:String(d.vapid||"")};paint()},()=>{});
+ if(!unH)unH=F.onSnapshot(F.doc(DB,"cfg","hosp"),s=>{if(s.exists()){const d=s.data()||{};if(Array.isArray(d.list)){HOSP=d.list.map(normH).filter(h=>h.n&&h.d.length);HDATE=String(d.date||HDATE)}}paint()},()=>{})}
 function listenAdmin(){unA.forEach(f=>f());unA=[];VA=[];primedA=false;seenA={};
  if(!ISADM){merge();return}
  unA.push(F.onSnapshot(F.query(F.collection(DB,"visits"),F.orderBy("ts","desc"),F.limit(500)),snap=>{
@@ -250,7 +269,7 @@ async function connect(){
  }catch(e){LINK="err";S.err="Firebase를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.";paint();return}
  ldT=setTimeout(()=>{if(LINK!=="live"){S.slow=true;paint()}},10000);
  F.onAuthStateChanged(AU,u=>{
-  if(!u){unA.forEach(f=>f());unA=[];if(unM){unM();unM=null}if(unC){unC();unC=null}if(unP){unP();unP=null}VA=[];VM=[];ISADM=false;merge();
+  if(!u){unA.forEach(f=>f());unA=[];if(unM){unM();unM=null}if(unC){unC();unC=null}if(unP){unP();unP=null}if(unH){unH();unH=null}VA=[];VM=[];ISADM=false;merge();
    LINK="wait";ME=null;F.signInAnonymously(AU).catch(e=>{LINK="err";S.err=errMsg(e);paint()});paint();return}
   ME=u;ISADM=!!(u.email&&ADMINS.includes(u.email.toLowerCase()));LINK="live";clearTimeout(ldT);S.slow=false;
   if(u.email&&!ISADM){F.signOut(AU);S.toast="관리자 목록에 없는 계정이에요.";render();return}
@@ -301,15 +320,24 @@ new(){return '<div class="card"><h2>1. 학생 찾기</h2><input type="text" id="
  '<div class="card"><h2>2. 부위</h2>'+chips(PN,S.p,"p")+'<h2 style="margin-top:14px">3. 증상</h2>'+chips(SY,S.s,"s")+'</div>'+
  '<div class="card"><h2>4. 처치 <span class="note">(해당하는 것 모두)</span></h2>'+chips(TEACH,S.x,"x",1)+'</div>'+
  '<div class="card"><h2>5. 결과</h2>'+chips(RS,S.r,"r")+'<h3 style="margin-top:14px">메모 <span class="note">(꼭 필요한 내용만 짧게)</span></h3><textarea id="memo" rows="2">'+esc(S.m)+'</textarea><div class="row"><button class="btn" data-act="save">저장</button><span class="note">'+esc(S.toast)+'</span></div></div>'},
-set(){return '<div class="card"><h2>푸시 알림</h2><p>알림 받는 기기: <b>'+PTC+'대</b>'+(pushOn()?' · 이 기기 등록됨':'')+'</p><p class="note">Cloudflare 알림 서버 주소와 Firebase 웹 푸시 키를 저장하면, 학생 요청이 올 때 등록된 기기로 알림이 가요. 알림 내용에는 이름 없이 학년·반·부위·증상만 들어가요.</p><input type="text" id="purl" placeholder="알림 서버 주소 (https://….workers.dev)" value="'+esc(PUSH.url)+'" style="margin-bottom:8px"><input type="text" id="pvap" placeholder="웹 푸시 키 (Firebase 웹 푸시 인증서의 키 쌍)" value="'+esc(PUSH.vapid)+'"><div class="row"><button class="btn" data-act="psave">저장</button><button class="btn ghost" data-act="pon">이 기기로 알림 받기</button><button class="btn ghost" data-act="ptest">테스트 알림 보내기</button></div><p class="note">'+esc(S.pmsg)+'</p></div>'+
+set(){return hospAdmin()+'<div class="card"><h2>푸시 알림</h2><p>알림 받는 기기: <b>'+PTC+'대</b>'+(pushOn()?' · 이 기기 등록됨':'')+'</p><p class="note">Cloudflare 알림 서버 주소와 Firebase 웹 푸시 키를 저장하면, 학생 요청이 올 때 등록된 기기로 알림이 가요. 알림 내용에는 이름 없이 학년·반·부위·증상만 들어가요.</p><input type="text" id="purl" placeholder="알림 서버 주소 (https://….workers.dev)" value="'+esc(PUSH.url)+'" style="margin-bottom:8px"><input type="text" id="pvap" placeholder="웹 푸시 키 (Firebase 웹 푸시 인증서의 키 쌍)" value="'+esc(PUSH.vapid)+'"><div class="row"><button class="btn" data-act="psave">저장</button><button class="btn ghost" data-act="pon">이 기기로 알림 받기</button><button class="btn ghost" data-act="ptest">테스트 알림 보내기</button></div><p class="note">'+esc(S.pmsg)+'</p></div>'+
  '<div class="card"><h2>명렬표</h2><p>지금 등록된 학생: <b>'+RC+'명</b></p><p class="note">"학번,이름" 형식의 CSV 파일을 올리면 서버에 저장돼요. 같은 학번은 새 이름으로 덮어써요. 명렬표는 이 페이지 코드에 들어 있지 않아서, 로그인한 관리자만 전체를 볼 수 있어요.</p><input type="file" id="rfile" accept=".csv,text/csv,text/plain"><p class="note">'+esc(S.rmsg||"")+'</p></div>'+
  '<div class="card"><h2>학생이 요청할 수 있는 약 목록</h2><p class="note">학교가 승인한 항목만 한 줄에 하나씩 적어요. 약의 양(용량)은 앱에 적지 않아요. 아래는 예시이니 학교 목록으로 바꿔 주세요.</p><textarea id="medl" rows="6">'+esc(MEDS.join("\n"))+'</textarea><div class="row"><button class="btn" data-act="medsave">저장</button><span class="note">'+esc(S.toast)+'</span></div></div>'+errP()}
 };
 
+/* ---- 관리자: 병원 목록 고치기 ---- */
+function hospAdmin(){
+ const rows=HOSP.map((h,i)=>'<div style="border-top:1px solid var(--bd);padding:10px 0;display:flex;gap:10px;align-items:flex-start"><div style="flex:1"><b>'+esc(h.n)+'</b> '+h.d.map(x=>'<span class="tag'+(x==="응급실"?" rf":"")+'">'+esc(x)+'</span>').join(" ")+'<br><span class="note">'+esc(h.a)+(h.t?' · '+esc(h.t):'')+(h.km?' · 약 '+h.km+'km':'')+(h.x?' · '+esc(h.x):'')+'</span></div>'+(S.hdc===i?'<button class="btn red" data-hdel="'+i+'">삭제 확인</button>':'<button class="btn text" data-hdel="'+i+'">삭제</button>')+'</div>').join("");
+ return '<div class="card"><h2>근처 병원 목록</h2><p class="note">학생 화면의 "병원에 간다면"과 응급실 안내에 나오는 병원이에요. 여기서 고치면 모든 기기에 바로 반영돼요. 정보 확인일: <b>'+esc(HDATE)+'</b></p>'+(rows||'<p class="note">등록된 병원이 없어요.</p>')+
+ '<h3 style="margin-top:16px">병원 추가</h3><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px"><input type="text" id="hn" placeholder="병원 이름 (예: 단골병원)" maxlength="60"><input type="text" id="ha" placeholder="주소 (예: 부산 금정구 중앙대로 1829)" maxlength="120"><input type="text" id="ht" placeholder="전화번호 (선택)" maxlength="20"><input type="text" id="hk" placeholder="학교에서 거리 km (선택, 예: 1.5)" inputmode="decimal" maxlength="5"><input type="text" id="hx" placeholder="한 줄 메모 (선택, 예: 야간 진료)" maxlength="60"></div>'+
+ '<p class="note" style="margin:10px 0 4px">진료과 (여러 개 고를 수 있어요. 응급실이면 "응급실"을 골라요)</p><div class="chips">'+HDEPTS.map((x,i)=>'<button class="chip'+(S.hd.indexOf(x)>-1?" on":"")+'" data-hdp="'+i+'">'+esc(x)+'</button>').join("")+'</div>'+
+ '<div class="row"><button class="btn" data-act="hadd">추가</button>'+(S.hrc?'<span class="note">처음 목록으로 바꿀까요?</span><button class="btn red" data-act="hresetyes">되돌리기</button><button class="btn ghost" data-act="hresetno">취소</button>':'<button class="btn ghost" data-act="hreset">처음 목록으로 되돌리기</button>')+'<span class="note">'+esc(S.hmsg||"")+'</span></div></div>'}
+function saveHosp(msg){HDATE=today();F.setDoc(F.doc(DB,"cfg","hosp"),{list:HOSP,date:HDATE}).then(()=>{S.hmsg=msg;paint()},werr)}
+
 /* ---- 학생(키오스크) 화면 ---- */
 function medView(){return '<p class="crumb">'+esc(S.pt)+' · '+esc(S.sym)+'</p><h2 class="c">어떤 약이 필요해요?</h2><p class="note c">선생님이 확인하고 승인하면 선생님께 직접 받아요. 약의 양은 선생님이 알려줘요.</p><div class="chips" style="justify-content:center">'+(MEDS.length?MEDS.map((x,i)=>'<button class="chip'+(S.md.indexOf(x)>-1?" on":"")+'" data-md="'+i+'">'+esc(x)+'</button>').join(""):'<span class="note">등록된 약이 없어요. 선생님께 직접 말해요.</span>')+'</div><h3 class="c" style="margin-top:18px">선생님이 알아야 해요 (꼭 골라요)</h3><div class="chips" style="justify-content:center">'+FLX.map((x,i)=>'<button class="chip'+(S.fl.indexOf(x)>-1?" on":"")+'" data-fl="'+i+'">'+esc(x)+'</button>').join("")+'</div><p class="note c">숨쉬기 힘들거나 정신이 흐릿하면 약이 아니라 응급이에요. 아래 빨간 버튼을 눌러요.</p><div class="row" style="justify-content:center"><button class="btn" data-act="medsend">선생님께 요청 보내기</button></div><p class="note c">'+esc(S.toast)+'</p>'+backBtn()}
 function myView(){return '<h2 class="c">'+esc(nm(S.sid))+' 학생의 오늘 요청</h2>'+myReq(S.sid).slice(-5).reverse().map(v=>'<div class="card">'+tag(v.kind)+' '+(what(v)?what(v)+' ':'')+(v.med?'· '+esc(v.med.join(", "))+' ':'')+'<span class="note">'+esc(v.t.slice(11,16))+'</span> '+pill(v)+'<p style="margin:6px 0">'+esc(v.msg||"아직 선생님이 확인 중이에요.")+(v.tm?'<br>선생님 메시지: '+esc(v.tm):'')+'</p></div>').join("")+'<div class="row" style="justify-content:center"><button class="btn" data-act="newsym">새로 아파요</button></div>'}
-function erCards(){return ER.slice().sort((a,b)=>a.km-b.km).map((h,i)=>'<div class="card" style="margin:10px 0;text-align:left"><div class="row" style="margin:0;align-items:flex-start"><span class="ib" style="width:48px;height:48px">'+ic("building-hospital")+'</span><div style="flex:1"><b style="font-size:18px">'+(i===0?'<span class="tag rf">가장 가까움</span> ':'')+esc(h.n)+'</b><br><span class="note">'+esc(h.d)+' · 학교에서 약 '+h.km+'km</span><br><span class="note">'+ic("map-pin")+' '+esc(h.a)+'</span></div></div><div class="row"><span class="btn ghost" style="cursor:default;user-select:all">'+ic("phone")+' '+esc(h.t)+'</span><a class="btn ghost" href="'+mapHref(h)+'" target="_blank" rel="noopener">'+ic("map-pin")+' 길찾기</a></div></div>').join("")}
+function erCards(){const l=ER_LIST();if(!l.length)return '<p class="note c">등록된 응급실이 없어요. 선생님께 바로 알리거나 119에 전화해요.</p>';return l.slice().sort((a,b)=>(a.km||99)-(b.km||99)).map((h,i)=>'<div class="card" style="margin:10px 0;text-align:left"><div class="row" style="margin:0;align-items:flex-start"><span class="ib" style="width:48px;height:48px">'+ic("building-hospital")+'</span><div style="flex:1"><b style="font-size:18px">'+(i===0?'<span class="tag rf">가장 가까움</span> ':'')+esc(h.n)+'</b><br><span class="note">'+esc(h.x||"24시간 응급실")+' · 학교에서 약 '+h.km+'km</span><br><span class="note">'+ic("map-pin")+' '+esc(h.a)+'</span></div></div><div class="row"><span class="btn ghost" style="cursor:default;user-select:all">'+ic("phone")+' '+esc(h.t)+'</span><a class="btn ghost" href="'+mapHref(h)+'" target="_blank" rel="noopener">'+ic("map-pin")+' 길찾기</a></div></div>').join("")}
 function sosView(v){
  let st=v.dec?'<div class="card ans"><h2>'+ic("circle-check")+esc(v.st)+'</h2><p style="font-size:19px;margin:0"><b>'+esc(v.msg)+'</b></p>'+(v.tm?'<p style="margin:6px 0 0">'+ic("message-circle")+' 선생님 메시지: '+esc(v.tm)+'</p>':'')+'</div>':'<p class="note c dots" style="margin:6px 0 0">선생님께 응급 알림을 보냈어요. 답을 기다리는 중</p>';
  let h='<div class="card urg c" style="padding:14px 16px"><h2 style="color:var(--red);margin:0">'+ic("ambulance")+' 응급 알림을 보냈어요</h2>'+st+'</div>';
@@ -322,7 +350,7 @@ function sosView(v){
   '<div class="card"><h3>119가 올 때까지</h3><ul style="margin:0;padding-left:20px;line-height:1.8"><li><b>병원으로 직접 가지 마세요.</b> 119가 가장 알맞은 병원으로 데려가요.</li><li>아픈 학생을 억지로 움직이지 말고 그 자리에서 기다려요.</li><li>주변 선생님과 친구에게 크게 알려서 함께 있어 달라고 해요.</li><li>전화를 끊지 말고 119 안내에 따라요.</li></ul></div>';
  }else{
   h+='<div class="card c" style="border:2px solid var(--warn);background:var(--warnL)"><h2 style="color:var(--warn);margin:0 0 6px">응급실 진료가 필요할 수 있어요</h2><p style="margin:0"><b>혼자 가지 말고 선생님이나 보호자와 함께 가요.</b><br>가기 전에 전화로 지금 진료가 되는지 먼저 확인해요.</p></div>'+
-  erCards()+'<p class="note">병원 정보 확인일: '+ERDATE+' · 실제 응급실 상황은 바뀔 수 있어요. 실시간 상황은 <a href="https://www.e-gen.or.kr" target="_blank" rel="noopener">응급의료포털(e-gen) '+ic("external-link")+'</a>에서 볼 수 있어요.</p>'+
+  erCards()+'<p class="note">병원 정보 확인일: '+esc(HDATE)+' ·실제 응급실 상황은 바뀔 수 있어요. 실시간 상황은 <a href="https://www.e-gen.or.kr" target="_blank" rel="noopener">응급의료포털(e-gen) '+ic("external-link")+'</a>에서 볼 수 있어요.</p>'+
   '<div class="row" style="justify-content:center"><button class="btn red" data-act="lvback">상태가 나빠졌어요 → 119</button></div>';
  }
  return h+'<div class="row" style="justify-content:center;margin-top:14px"><button class="btn ghost" data-act="home">처음으로</button></div>'}
@@ -331,7 +359,7 @@ function waitView(){const v=findV(S.wait);if(!v)return '<p class="note c">요청
  let h=v.kind==="sos"?'<div class="card urg c"><h2 style="color:var(--red)">선생님께 알렸어요</h2><p style="font-size:20px;margin:0"><b>지금 주변 선생님께 직접 알리고, 119에 전화하세요.</b><br>혼자 이동하지 마세요.</p></div>':'';
  if(!v.dec)h+='<div class="card c"><h2 class="dots">선생님 답을 기다리고 있어요</h2><p>'+esc(nm(v.id))+' · '+esc(kn(v.kind))+(what(v)?' · '+what(v):'')+(v.med?' · '+esc(v.med.join(", ")):'')+'</p><p class="note">'+(LINK==="live"?'선생님이 답하면 이 화면에 바로 뜨고 소리가 나요.':'서버에 연결하는 중이에요. 연결되면 바로 보내져요.')+'</p>'+errP()+'</div>';
  else h+='<div class="card ans"><h2>'+ic("circle-check")+esc(v.st)+'</h2><p style="font-size:21px;margin:0 0 8px"><b>'+esc(v.msg)+'</b></p>'+(v.tm?'<p style="font-size:18px;margin:0">'+ic("message-circle")+' 선생님 메시지: '+esc(v.tm)+'</p>':'')+'</div>';
- return h+'<div class="row" style="justify-content:center"><button class="btn" data-act="home">처음으로</button></div>'+(v.kind==="sos"?'':sosBtn())}
+ return h+clinicBlock(v.s)+'<div class="row" style="justify-content:center"><button class="btn" data-act="home">처음으로</button></div>'+(v.kind==="sos"?'':sosBtn())}
 const K={
 stu(){let h="";
  if(S.step==="id")h='<h2 class="c">학번을 눌러요</h2>'+keypad();
@@ -342,7 +370,7 @@ stu(){let h="";
  else if(S.step==="med")h=medView();
  else h='<p class="crumb">'+esc(S.pt)+' · '+esc(S.sym)+'</p><h2 class="c">지금까지 한 것을 골라요</h2><p class="note c">선생님이 판단할 때 참고해요. 여러 개 골라도 돼요.</p>'+
   (rf({s:S.sym,part:S.pt})?'<div class="alert">'+ic("alert-triangle")+'<span>숨이 차거나, 많이 붓거나, 움직이기 힘들면 기다리지 말고 아래 빨간 응급 버튼을 눌러요.</span></div>':'')+
-  '<div class="chips" style="justify-content:center">'+DIDL().map((x,i)=>'<button class="chip'+(S.sx.indexOf(x)>-1?" on":"")+'" data-tx="'+i+'">'+esc(x)+'</button>').join("")+'</div><div class="row" style="justify-content:center;margin-top:18px"><button class="btn" data-act="submit">선생님께 알리기</button><button class="btn ghost" data-act="med">'+ic("pill")+' 약을 요청해요</button></div>'+backBtn();
+  '<div class="chips" style="justify-content:center">'+DIDL().map((x,i)=>'<button class="chip'+(S.sx.indexOf(x)>-1?" on":"")+'" data-tx="'+i+'">'+esc(x)+'</button>').join("")+'</div><div class="row" style="justify-content:center;margin-top:18px"><button class="btn" data-act="submit">선생님께 알리기</button><button class="btn ghost" data-act="med">'+ic("pill")+' 약을 요청해요</button></div>'+clinicBlock(S.sym)+backBtn();
  return h+sosBtn()},
 login(){return '<div class="card" style="max-width:420px;margin:18px auto"><h2>관리자 로그인</h2><p class="note">Firebase에 등록된 관리자 이메일로 로그인해요.</p><input type="email" id="lem" placeholder="이메일" autocomplete="username" style="margin-bottom:8px"><input type="password" id="lpw" placeholder="비밀번호" autocomplete="current-password"><div class="row"><button class="btn" data-act="login"'+(S.busy?" disabled":"")+'>'+(S.busy?"확인 중…":"로그인")+'</button><button class="btn ghost" data-act="home">취소</button></div><p class="note err">'+esc(S.toast)+'</p></div>'},
 wait:waitView
@@ -401,7 +429,7 @@ async function testPush(){if(!purl()){S.pmsg="알림 서버 주소가 없어요.
  catch(e){S.pmsg="알림 서버에 연결하지 못했어요. 주소를 확인해 주세요."}paint()}
 
 /* ---- 누르기 ---- */
-document.addEventListener("click",e=>{unlock();const t=e.target.closest("[data-tab],[data-k],[data-pid],[data-act],[data-n],[data-pt],[data-ss],[data-tx],[data-ack],[data-md],[data-fl],[data-dec],[data-tri]");if(!t)return;const d=t.dataset,a=d.act,y=window.scrollY;let v,z,p;
+document.addEventListener("click",e=>{unlock();const t=e.target.closest("[data-tab],[data-k],[data-pid],[data-act],[data-n],[data-pt],[data-ss],[data-tx],[data-ack],[data-md],[data-fl],[data-dec],[data-tri],[data-hdp],[data-hdel]");if(!t)return;const d=t.dataset,a=d.act,y=window.scrollY;let v,z,p;
  if(d.tab){S.tab=d.tab;S.toast="";render();window.scrollTo(0,0);return}
  if(d.pid){S.id=S.id===d.pid?"":d.pid;const q=$("q").value;S.m=$("memo")?$("memo").value:S.m;render();$("q").value=q;$("res").innerHTML=picks(q.trim());window.scrollTo(0,y);return}
  if(d.k){const i=+d.i;S.m=$("memo")?$("memo").value:S.m;const qq=$("q")?$("q").value:"";
@@ -416,6 +444,16 @@ document.addEventListener("click",e=>{unlock();const t=e.target.closest("[data-t
  if(d.dec!==undefined){v=findV(d.vid);if(!v)return;const c=(DEC[v.kind]||DEC.sym).find(o=>o[0]===d.dec),mi=$("msg_"+v._id);
   patch(v,{st:c[1],msg:c[2],tm:mi?mi.value.trim().slice(0,80):"",dec:c[0],u:false,r:kn(v.kind)+" → "+c[1],at:Date.now()});paint();return}
  if(d.ack!==undefined){v=findV(d.ack);if(!v)return;patch(v,{u:false,st:"확인함",msg:"선생님이 확인했어요.",dec:"ack",r:"확인함",at:Date.now()});paint();return}
+ if(d.hdp!==undefined){z=HDEPTS[+d.hdp];p=S.hd.indexOf(z);p>-1?S.hd.splice(p,1):S.hd.push(z);S.hmsg="";paint();return}
+ if(d.hdel!==undefined){const i=+d.hdel;if(S.hdc!==i){S.hdc=i;paint();return}const gone=HOSP[i];HOSP=HOSP.filter((_,j)=>j!==i);S.hdc=-1;saveHosp((gone?gone.n:"병원")+"을(를) 삭제했어요.");paint();return}
+ if(a==="hadd"){const n=($("hn").value||"").trim(),ad=($("ha").value||"").trim(),tl=($("ht").value||"").trim(),km=parseFloat(($("hk").value||"").replace(",",".")),x=($("hx").value||"").trim();
+  if(!n||!ad||!S.hd.length){S.hmsg="이름, 주소, 진료과는 꼭 넣어 주세요.";paint();return}
+  HOSP=HOSP.concat([normH({n,a:ad,t:tl,d:S.hd.slice(),x,km:isNaN(km)?0:km})]);S.hd=[];
+  ["hn","ha","ht","hk","hx"].forEach(k=>{const e=$(k);if(e){e.value="";e.defaultValue=""}});
+  saveHosp(n+"을(를) 추가했어요.");render();return}
+ if(a==="hreset"){S.hrc=true;paint();return}
+ if(a==="hresetno"){S.hrc=false;paint();return}
+ if(a==="hresetyes"){S.hrc=false;HOSP=DEF_HOSP.map(h=>Object.assign({},h));saveHosp("처음 목록으로 되돌렸어요.");paint();return}
  if(d.tri!==undefined){z=RED[+d.tri];p=S.tri.indexOf(z);p>-1?S.tri.splice(p,1):S.tri.push(z);paint();return}
  if(a==="lvred"||a==="lvok"||a==="lvback"){const sv=findV(S.wait);
   if(a==="lvred"&&!S.tri.length)return;

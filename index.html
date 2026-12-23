@@ -208,12 +208,14 @@ const mapHref=h=>"https://map.kakao.com/link/search/"+encodeURIComponent(cleanAd
 const TABS=[["alert","알림"],["list","방문 목록"],["log","투약·물품 일지"],["stat","통계"],["new","새 기록"],["set","설정"]];
 let MEDS=["진통제(예시)","소화제(예시)","파스·연고(예시)","소독·밴드류(예시)"];
 /* 투약·물품 일지: 보건 선생님이 없을 때 다른 선생님께 받은 약·물품을 학생이 적는 기록 (종이 투약일지 대신) */
+/* 일지 탭: 설정의 약품 목록 하나당 탭 하나. 목록에서 지운 약품 기록은 '목록에 없는 약품' 탭에 모여요. */
+function logTabs(){const t=MEDS.map(m=>[m,e=>e.it.includes(m)]);if(LG.some(e=>!e.it.some(x=>MEDS.includes(x))))t.push(["목록에 없는 약품",e=>!e.it.some(x=>MEDS.includes(x))]);return t}
 /* 기록 항목은 종이 일지처럼 날짜·시간·학번·증상만 (이름은 관리자 화면에서 명렬표로 붙여요) */
 let LG=[];
 function normL(id,d){return{_id:id,ts:+d.ts||0,t:String(d.t||""),day:String(d.day||""),id:String(d.id||""),s:String(d.s||""),it:arr(d.it)}}
 let APP=null,MSG=null,PUSH={url:"",vapid:""},PTC=0,RPC=0,unP=null,unT=null,unH=null,unMp=null,F=null,AU=null,DB=null,ME=null,ISADM=false,LINK="wait",firstAuth=true;
 let VA=[],VM=[],PL=[],V=[],NM={},RC=0,seenA={},primedA=false,unA=[],unM=null,unC=null,ldT=null,tmr=null,AC=null;
-const S={mode:"stu",step:"id",pi:-1,pt:"",sym:"",md:[],fl:[],kp:"",sid:"",sx:[],tab:"alert",id:"",s:"",p:"",x:[],r:"",m:"",flt:"",nm:false,toast:"",wait:"",err:"",slow:false,flash:0,cf:false,busy:false,rmsg:"",pmsg:"",lv:0,tri:[],hd:[],hmsg:"",hdc:-1,hrc:false,mmsg:"",rem:{},lsym:"",lback:"",li:[],ldc:"",lmsg:""};
+const S={mode:"stu",step:"id",pi:-1,pt:"",sym:"",md:[],fl:[],kp:"",sid:"",sx:[],tab:"alert",id:"",s:"",p:"",x:[],r:"",m:"",flt:"",nm:false,toast:"",wait:"",err:"",slow:false,flash:0,cf:false,busy:false,rmsg:"",pmsg:"",lv:0,tri:[],hd:[],hmsg:"",hdc:-1,hrc:false,mmsg:"",rem:{},lt:"",lsym:"",lback:"",li:[],ldc:"",lmsg:""};
 const $=i=>document.getElementById(i);
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const ic=n=>'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ICONS[n]||"")+'</svg>';
@@ -343,10 +345,11 @@ new(){return '<div class="card"><h2>1. 학생 찾기</h2><input type="text" id="
  '<div class="card"><h2>2. 부위</h2>'+chips(PN,S.p,"p")+'<h2 style="margin-top:14px">3. 증상</h2>'+chips(SY,S.s,"s")+'</div>'+
  '<div class="card"><h2>4. 처치 <span class="note">(해당하는 것 모두)</span></h2>'+chips(TEACH,S.x,"x",1)+'</div>'+
  '<div class="card"><h2>5. 결과</h2>'+chips(RS,S.r,"r")+'<h3 style="margin-top:14px">메모 <span class="note">(꼭 필요한 내용만 짧게)</span></h3><textarea id="memo" rows="2">'+esc(S.m)+'</textarea><div class="row"><button class="btn" data-act="save">저장</button><span class="note">'+esc(S.toast)+'</span></div></div>'},
-log(){const l=LG.slice().sort((a,b)=>b.ts-a.ts);
- return '<div class="card"><h2>투약·물품 일지</h2><p class="note">보건 선생님이 안 계실 때 학생이 선생님께 약·물품을 받은 뒤 키오스크에 직접 남긴 기록이에요. 교무실 약 상자에 붙은 종이 투약일지와 같은 항목(학번·이름·증상·약품·날짜·시간)만 적어요. 이름은 관리자에게만 보여요.</p>'+
- '<div class="row" style="margin:6px 0 10px"><button class="btn ghost" data-act="lcopy">시트용으로 복사</button><span class="note">'+esc(S.lmsg)+'</span></div>'+
- '<div class="scroll"><table><tr><th>학번</th><th>이름</th><th>증상</th><th>약품</th><th>날짜</th><th>시간</th><th></th></tr>'+l.map(e=>'<tr><td>'+esc(e.id)+'</td><td>'+esc(nm(e.id))+'</td><td>'+esc(e.s)+'</td><td>'+esc(e.it.join(", "))+'</td><td>'+esc(e.t.slice(5,10).replace("-","/"))+'</td><td>'+esc(e.t.slice(11,16))+'</td><td>'+(S.ldc===e._id?'<button class="btn red" data-act="ldelyes">삭제</button>':'<button class="btn text" data-ldel="'+esc(e._id)+'">삭제</button>')+'</td></tr>').join("")+'</table></div>'+(l.length?'':'<p class="note">아직 기록이 없어요. 학생이 증상을 고른 뒤 "약을 받아요" → "담임·다른 선생님"을 누르면 여기에 바로 떠요.</p>')+'</div>'},
+log(){const lt=logTabs(),cur=lt.find(t=>t[0]===S.lt)||lt[0],l=cur?LG.filter(cur[1]).sort((a,b)=>b.ts-a.ts):[];
+ return '<div class="card"><h2>투약·물품 일지</h2><p class="note">보건 선생님이 안 계실 때 학생이 선생님께 약·물품을 받은 뒤 키오스크에 직접 남긴 기록이에요. 교무실 약 상자마다 붙은 종이 투약일지처럼 약품별로 나눠 보여요. 이름은 관리자에게만 보여요.</p>'+
+ (lt.length?'<div class="chips" style="margin:10px 0">'+lt.map(t=>'<button class="chip'+(cur&&cur[0]===t[0]?" on":"")+'" data-lt="'+esc(t[0])+'">'+esc(t[0])+' <b>'+LG.filter(t[1]).length+'</b></button>').join("")+'</div>':'<p class="note">설정 탭의 약품 목록이 비어 있어요.</p>')+
+ '<div class="row" style="margin:6px 0 10px"><button class="btn ghost" data-act="lcopy">이 약품 기록 시트용으로 복사</button><span class="note">'+esc(S.lmsg)+'</span></div>'+
+ '<div class="scroll"><table><tr><th>학번</th><th>이름</th><th>증상</th><th>날짜</th><th>시간</th><th></th></tr>'+l.map(e=>'<tr><td>'+esc(e.id)+'</td><td>'+esc(nm(e.id))+'</td><td>'+esc(e.s)+(e.it.length>1?'<br><span class="note">같이 받은 것: '+esc(e.it.filter(x=>!cur||x!==cur[0]).join(" / "))+'</span>':'')+'</td><td>'+esc(e.t.slice(5,10).replace("-","/"))+'</td><td>'+esc(e.t.slice(11,16))+'</td><td>'+(S.ldc===e._id?'<button class="btn red" data-act="ldelyes">삭제</button>':'<button class="btn text" data-ldel="'+esc(e._id)+'">삭제</button>')+'</td></tr>').join("")+'</table></div>'+(l.length?'':'<p class="note">아직 기록이 없어요. 학생이 증상을 고른 뒤 "약을 받아요" → "담임·다른 선생님"을 누르면 여기에 바로 떠요.</p>')+'</div>'},
 set(){return lockAdmin()+locAdmin()+hospAdmin()+mapAdmin()+'<div class="card"><h2>푸시 알림</h2><p>알림 받는 기기: <b>'+PTC+'대</b>'+(pushOn()?' · 이 기기 등록됨':'')+'</p><p class="note">Cloudflare 알림 서버 주소와 Firebase 웹 푸시 키를 저장하면, 학생 요청이 올 때 등록된 기기로 알림이 가요. 알림 내용에는 이름 없이 학년·반·부위·증상만 들어가요.</p><input type="text" id="purl" placeholder="알림 서버 주소 (https://….workers.dev)" value="'+esc(PUSH.url)+'" style="margin-bottom:8px"><input type="text" id="pvap" placeholder="웹 푸시 키 (Firebase 웹 푸시 인증서의 키 쌍)" value="'+esc(PUSH.vapid)+'"><div class="row"><button class="btn" data-act="psave">저장</button><button class="btn ghost" data-act="pon">이 기기로 알림 받기</button><button class="btn ghost" data-act="ptest">테스트 알림 보내기</button></div><p class="note">'+esc(S.pmsg)+'</p></div>'+
  '<div class="card"><h2>명렬표</h2><p>지금 등록된 학생: <b>'+RC+'명</b> · 학생 화면용(가린 이름) 명단: <b>'+RPC+'명</b></p>'+(RC&&RPC!==RC?'<div class="alert" style="margin:8px 0">'+ic("alert-triangle")+'<span>학생 화면용 명단이 비어 있거나 개수가 달라요. 아래 버튼을 한 번 눌러 주세요. 이걸 해야 키오스크에서 학번이 인식돼요.</span></div><div class="row" style="margin:0 0 8px"><button class="btn" data-act="rpub">학생 화면용 명단 만들기</button></div>':'')+'<p class="note">"학번,이름" 형식의 CSV 파일을 올리면 서버에 저장돼요. 같은 학번은 새 이름으로 덮어써요. 명렬표는 이 페이지 코드에 들어 있지 않아서, 로그인한 관리자만 전체를 볼 수 있어요.</p><input type="file" id="rfile" accept=".csv,text/csv,text/plain"><p class="note">'+esc(S.rmsg||"")+'</p></div>'+
  '<div class="card"><h2>약품 목록</h2><p class="note">학생이 "약을 받아요"에서 고르는 목록이에요. 보건 선생님께 요청할 때와 다른 선생님께 받고 일지에 남길 때 같은 목록을 써요. 학교가 승인한 항목만 한 줄에 하나씩 적어요. 약의 양(용량)은 앱에 적지 않아요. 아래는 예시이니 학교 목록으로 바꿔 주세요.</p><textarea id="medl" rows="6">'+esc(MEDS.join("\n"))+'</textarea><div class="row"><button class="btn" data-act="medsave">저장</button><span class="note">'+esc(S.toast)+'</span></div></div>'+errP()}
@@ -513,7 +516,7 @@ async function testPush(){if(!purl()){S.pmsg="알림 서버 주소가 없어요.
  catch(e){S.pmsg="알림 서버에 연결하지 못했어요. 주소를 확인해 주세요."}paint()}
 
 /* ---- 누르기 ---- */
-document.addEventListener("click",e=>{unlock();const t=e.target.closest("[data-tab],[data-k],[data-pid],[data-act],[data-n],[data-pt],[data-ss],[data-tx],[data-ack],[data-md],[data-fl],[data-dec],[data-tri],[data-hdp],[data-hdel],[data-loc],[data-ldel],[data-li]");if(!t)return;const d=t.dataset,a=d.act,y=window.scrollY;let v,z,p;
+document.addEventListener("click",e=>{unlock();const t=e.target.closest("[data-tab],[data-k],[data-pid],[data-act],[data-n],[data-pt],[data-ss],[data-tx],[data-ack],[data-md],[data-fl],[data-dec],[data-tri],[data-hdp],[data-hdel],[data-loc],[data-ldel],[data-li],[data-lt]");if(!t)return;const d=t.dataset,a=d.act,y=window.scrollY;let v,z,p;
  if(d.tab){S.tab=d.tab;S.toast="";render();window.scrollTo(0,0);return}
  if(d.pid){S.id=S.id===d.pid?"":d.pid;const q=$("q").value;S.m=$("memo")?$("memo").value:S.m;render();$("q").value=q;$("res").innerHTML=picks(q.trim());window.scrollTo(0,y);return}
  if(d.k){const i=+d.i;S.m=$("memo")?$("memo").value:S.m;const qq=$("q")?$("q").value:"";
@@ -558,7 +561,8 @@ document.addEventListener("click",e=>{unlock();const t=e.target.closest("[data-t
   if(LINK!=="live"||!ME){S.toast="서버에 연결하는 중이에요. 잠시 뒤 다시 눌러 주세요.";paint();return}
   const e={ts:Date.now(),t:now(),day:today(),id:S.sid,uid:ME.uid,s:S.lsym,it:S.li.slice(0,10).map(x=>x.slice(0,40))};S.toast="저장하는 중…";paint();
   F.setDoc(F.doc(DB,"log",uid()),e).then(()=>{S.step="logok";S.toast="";render();window.scrollTo(0,0)},er=>{S.toast=errMsg(er);paint()});return}
- if(a==="lcopy"){const rows=LG.slice().sort((x,y)=>x.ts-y.ts).map(e=>[e.id,nm(e.id),e.s,e.it.join(", "),e.t.slice(0,10),e.t.slice(11,16)].join("\t"));copy(["학번\t이름\t증상\t약품\t날짜\t시간"].concat(rows).join("\n"));return}
+ if(d.lt!==undefined){S.lt=d.lt;S.ldc="";S.lmsg="";paint();return}
+ if(a==="lcopy"){const lt=logTabs(),cur=lt.find(t=>t[0]===S.lt)||lt[0];if(!cur)return;const rows=LG.filter(cur[1]).sort((x,y)=>x.ts-y.ts).map(e=>[e.id,nm(e.id),e.s,e.t.slice(0,10),e.t.slice(11,16)].join("\t"));copy([cur[0]].concat(["학번\t이름\t증상\t날짜\t시간"],rows).join("\n"));return}
  if(d.tri!==undefined){z=RED[+d.tri];p=S.tri.indexOf(z);p>-1?S.tri.splice(p,1):S.tri.push(z);paint();return}
  if(a==="lvred"||a==="lvok"||a==="lvback"){const sv=findV(S.wait);
   if(a==="lvred"&&!S.tri.length)return;

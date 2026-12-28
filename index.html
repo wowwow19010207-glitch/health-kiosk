@@ -205,7 +205,7 @@ const telHref=t=>"tel:"+t.replace(/[^0-9]/g,"");
 /* 길찾기: 카카오맵은 '이름+주소'를 함께 넣으면 못 찾는 경우가 많아서 도로명 주소만으로 검색해요 (괄호·층수 제거) */
 const cleanAddr=a=>String(a||"").replace(/\s*\(.*?\)/g,"").replace(/,.*$/,"").replace(/\s+/g," ").trim();
 const mapHref=h=>"https://map.kakao.com/link/search/"+encodeURIComponent(cleanAddr(h.a)||h.n);
-const TABS=[["alert","알림"],["list","방문 목록"],["log","투약·물품 일지"],["stat","통계"],["new","새 기록"],["set","설정"]];
+const TABS=[["alert","알림"],["list","방문 목록"],["log","투약·물품 일지"],["cons","투약 동의서"],["stat","통계"],["new","새 기록"],["set","설정"]];
 let MEDS=["진통제(예시)","소화제(예시)","파스·연고(예시)","소독·밴드류(예시)"];
 /* 투약·물품 일지: 보건 선생님이 없을 때 다른 선생님께 받은 약·물품을 학생이 적는 기록 (종이 투약일지 대신) */
 /* ── 보건 선생님 면담(12/24) 반영 ──
@@ -218,7 +218,27 @@ ICONS["bulb-off"]='<path d="M3 12h1m8 -9v1m8 8h1m-15.4 -6.4l.7 .7m12.1 -.7l-.7 .
 ICONS["eye-off"]='<path d="M10.585 10.587a2 2 0 0 0 2.829 2.828" /><path d="M16.681 16.673a8.717 8.717 0 0 1 -4.681 1.327c-3.6 0 -6.6 -2 -9 -6c1.272 -2.12 2.712 -3.678 4.32 -4.674m2.86 -1.146a9.055 9.055 0 0 1 1.82 -.18c3.6 0 6.6 2 9 6c-.666 1.11 -1.379 2.067 -2.138 2.87" /><path d="M3 3l18 18" />';
 const NSL={in:"보건실에 계심",brief:"잠깐 자리 비움 · 곧 오세요",out:"오늘은 안 계심",unk:"확인 못 함"};
 const isPainM=x=>/진통|타이레놀|타세놀|감기/.test(x),isOral=x=>isPainM(x)||/소화|제스판|먹는/.test(x);
-const painBlocked=()=>S.p5==="y"||S.eat==="n";
+const painBlocked=lg=>S.p5==="y"||S.eat==="n"||(!!lg&&S.p5==="u");
+/* ── 보건교사 부재 시간 해열진통제 투약 동의서 (전자 명단) ──
+   담임·다른 선생님께 해열 진통제를 받을 때만 확인해요. 보건 선생님께 요청할 때는 그대로예요.
+   consent/{학번}: 관리자만 (동의 여부·기저질환·적용 시간)
+   consentPublic/{학번}: 키오스크가 학번 하나씩 조회 (줄 수 있는지·적용 시간만, 기저질환 내용은 없음) */
+let CTIME={night:"18:40-21:30",morning:"07:30-08:40"},CS={},unCt=null;
+const CW={night:"야간자율학습",morning:"등교 직후(아침)",etc:"기타"};
+const CRED=["열이 아주 높아요 (38.5℃ 이상)","약을 먹었는데 더 심해져요","토했어요","정신이 흐리거나 경련이 있어요","숨쉬기 힘들어요","가슴이 아파요","배가 아주 심하게 아파요"];
+const hm2m=s=>{const m=String(s).match(/^(\d{1,2}):(\d{2})$/);return m?(+m[1])*60+(+m[2]):-1};
+function inRange(r,hm){const m=String(r||"").match(/(\d{1,2}:\d{2})\s*[-~]\s*(\d{1,2}:\d{2})/);if(!m)return false;const a=hm2m(m[1]),b=hm2m(m[2]),x=hm2m(hm);if(a<0||b<0||x<0)return false;return a<=b?(x>=a&&x<=b):(x>=a||x<=b)}
+const cRanges=c=>arr(c.w).map(k=>k==="etc"?String(c.x||""):CTIME[k]).filter(Boolean);
+const cWin=c=>arr(c.w).map(k=>k==="etc"?"기타 "+(c.x||""):CW[k]+" "+(CTIME[k]||"")).join(", ");
+const consOK=()=>!!S.cs&&S.cs.st==="ok"&&cRanges(S.cs).some(r=>inRange(r,now().slice(11,16)));
+function loadCons(){S.cs={st:"load"};if(LINK!=="live"||!F){S.cs={st:"err"};return}const sid=S.sid;
+ F.getDoc(F.doc(DB,"consentPublic",sid)).then(s=>{if(S.sid!==sid)return;const d=s.exists()?(s.data()||{}):null;S.cs=!d?{st:"none"}:{st:d.ok?"ok":"no",w:arr(d.w),x:String(d.x||"")};paint()},()=>{S.cs={st:"err"};paint()})}
+function consLine(){if(!MEDS.some(isPainM))return "";const c=S.cs||{st:"load"};
+ if(c.st==="load")return '<p class="note c">보호자 투약 동의서를 확인하는 중이에요…</p>';
+ if(consOK())return '<p class="note c">'+ic("circle-check")+' 보호자 투약 동의서 확인됨 · 해열 진통제를 받을 수 있는 시간이에요</p>';
+ const why=c.st==="ok"?'지금은 동의서에 적힌 시간('+esc(cWin(c))+')이 아니에요.':c.st==="no"?'동의서 기준에 따라 담당 선생님은 해열 진통제를 줄 수 없어요.':c.st==="none"?'보호자 투약 동의서가 등록돼 있지 않아요.':'동의서를 확인하지 못했어요.';
+ return '<div class="alert">'+ic("alert-triangle")+'<span><b>해열 진통제는 받을 수 없어요.</b> '+why+' 선생님께 말하면 보호자에게 연락해요. 파스·밴드 같은 물품은 받을 수 있어요.</span></div>'}
+const DOSE=["1정","2정","1포"];
 const nsLine=()=>S.ns?'<p class="note c" style="margin:0 0 6px">'+ic(S.ns==="out"?"bulb-off":S.ns==="brief"?"lock":S.ns==="in"?"bulb":"eye-off")+' 보건 선생님: <b>'+NSL[S.ns]+'</b></p>':'';
 function nsView(){const tile=(k,icn,t1,t2)=>'<button class="tile" data-ns="'+k+'" style="padding:16px"><span class="ib">'+ic(icn)+'</span><span style="font-size:19px">'+t1+'</span><span class="note" style="font-weight:400">'+t2+'</span></button>';
  return '<h2 class="c">보건실을 봐 주세요</h2><p class="note c">보건실 불과 문을 보면 선생님이 계신지 알 수 있어요.</p><div class="big" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">'+
@@ -226,19 +246,22 @@ function nsView(){const tile=(k,icn,t1,t2)=>'<button class="tile" data-ns="'+k+'
 function nsInView(){return '<div class="card ans c"><h2>'+ic("bulb")+' 보건 선생님이 계세요</h2><p style="margin:0">보건실로 바로 들어가서 선생님께 말해요.</p></div><div class="row" style="justify-content:center"><button class="btn" data-act="home">처음으로</button><button class="btn ghost" data-ns="brief">들어가 보니 문이 잠겨 있었어요</button></div>'}
 function algView(){return '<p class="crumb">'+esc(S.lsym)+'</p>'+nsLine()+'<h2 class="c">약 알레르기가 있나요?</h2><p class="note c">약을 먹고 두드러기·가려움·붓기·숨참이 생긴 적이 있으면 "있어요"를 골라요.</p><div class="row" style="justify-content:center"><button class="btn ghost" data-alg="n">없어요</button><button class="btn ghost" data-alg="y">있어요</button><button class="btn ghost" data-alg="u">잘 모르겠어요</button></div>'+backBtn()}
 /* 해열 진통제를 고르면 나오는 확인 질문 2개 */
-function painQ(sel){if(!sel.some(isPainM)&&!painBlocked())return "";
+function painQ(sel,lg){if(!sel.some(isPainM)&&!painBlocked(lg)&&!(lg&&S.cr==="y"))return "";
  const q=(t,k,opts)=>'<div style="margin:8px 0"><p style="margin:0 0 6px"><b>'+t+'</b></p><div class="chips" style="justify-content:center">'+opts.map(o=>'<button class="chip'+(S[k]===o[0]?" on":"")+'" data-pq="'+k+':'+o[0]+'">'+o[1]+'</button>').join("")+'</div></div>';
- return '<div class="card c" style="margin-top:14px"><p class="note" style="margin:0 0 4px">해열 진통제(타이레놀 계열)를 받기 전에 꼭 답해요</p>'+q("지난 5시간 안에 감기약이나 해열 진통제를 먹었나요?","p5",[["y","먹었어요"],["n","안 먹었어요"]])+q("식사를 했나요?","eat",[["y","했어요"],["n","안 했어요"]])+
- (painBlocked()?'<div class="alert" style="text-align:left">'+ic("alert-triangle")+'<span><b>지금은 해열 진통제를 먹으면 안 돼요.</b> '+(S.p5==="y"?"5시간 안에 감기약이나 해열 진통제를 이미 먹었어요. ":"")+(S.eat==="n"?"빈속에는 먹지 않아요. ":"")+'선생님께 말해요.</span></div>':'')+'</div>'}
-const chipOff=(x,log)=>(isPainM(x)&&painBlocked())||(log&&isOral(x)&&S.alg&&S.alg!=="n");
+ return '<div class="card c" style="margin-top:14px"><p class="note" style="margin:0 0 4px">해열 진통제(타이레놀 계열)를 받기 전에 꼭 답해요</p>'+q("지난 5시간 안에 감기약이나 해열 진통제를 먹었나요?","p5",lg?[["y","먹었어요"],["n","안 먹었어요"],["u","잘 모르겠어요"]]:[["y","먹었어요"],["n","안 먹었어요"]])+q("식사를 했나요?","eat",[["y","했어요"],["n","안 했어요"]])+
+ (lg?q("지금 이런 증상이 있나요?","cr",[["y","하나라도 있어요"],["n","없어요"]]).replace('<div class="chips"','<p class="note" style="margin:0 0 6px">'+CRED.map(esc).join(" · ")+'</p><div class="chips"'):'')+
+ (lg&&S.cr==="y"?'<div class="alert" style="text-align:left">'+ic("alert-triangle")+'<span><b>해열 진통제를 먹지 말고 바로 선생님께 알려요.</b> 보호자에게 연락하고, 필요하면 119에 연락해야 해요. 아래 빨간 응급 버튼을 눌러요.</span></div>':'')+
+ (painBlocked(lg)?'<div class="alert" style="text-align:left">'+ic("alert-triangle")+'<span><b>지금은 해열 진통제를 먹으면 안 돼요.</b> '+(S.p5==="y"?"5시간 안에 감기약이나 해열 진통제를 이미 먹었어요. ":"")+(lg&&S.p5==="u"?"오늘 먹은 약을 확인할 수 없어요. ":"")+(S.eat==="n"?"빈속에는 먹지 않아요. ":"")+'선생님께 말해요.</span></div>':'')+'</div>'}
+const chipOff=(x,log)=>(isPainM(x)&&painBlocked(log))||(log&&isOral(x)&&S.alg&&S.alg!=="n")||(log&&isPainM(x)&&(!consOK()||S.cr==="y"));
 /* 일지 탭: 설정의 약품 목록 하나당 탭 하나. 목록에서 지운 약품 기록은 '목록에 없는 약품' 탭에 모여요. */
 function logTabs(){const t=MEDS.map(m=>[m,e=>e.it.includes(m)]);if(LG.some(e=>!e.it.some(x=>MEDS.includes(x))))t.push(["목록에 없는 약품",e=>!e.it.some(x=>MEDS.includes(x))]);return t}
 /* 기록 항목은 종이 일지처럼 날짜·시간·학번·증상만 (이름은 관리자 화면에서 명렬표로 붙여요) */
 let LG=[];
-function normL(id,d){return{_id:id,ts:+d.ts||0,t:String(d.t||""),day:String(d.day||""),id:String(d.id||""),s:String(d.s||""),it:arr(d.it)}}
+function normL(id,d){return{_id:id,ts:+d.ts||0,t:String(d.t||""),day:String(d.day||""),id:String(d.id||""),s:String(d.s||""),it:arr(d.it),q:arr(d.q)}}
+const lq=(e,m)=>{const i=e.it.indexOf(m);return i>-1?(e.q[i]||""):""};
 let APP=null,MSG=null,PUSH={url:"",vapid:""},PTC=0,RPC=0,unP=null,unT=null,unH=null,unMp=null,F=null,AU=null,DB=null,ME=null,ISADM=false,LINK="wait",firstAuth=true;
 let VA=[],VM=[],PL=[],V=[],NM={},RC=0,seenA={},primedA=false,unA=[],unM=null,unC=null,ldT=null,tmr=null,AC=null;
-const S={mode:"stu",step:"id",pi:-1,pt:"",sym:"",md:[],fl:[],kp:"",sid:"",sx:[],tab:"alert",id:"",s:"",p:"",x:[],r:"",m:"",flt:"",nm:false,toast:"",wait:"",err:"",slow:false,flash:0,cf:false,busy:false,rmsg:"",pmsg:"",lv:0,tri:[],hd:[],hmsg:"",hdc:-1,hrc:false,mmsg:"",rem:{},ns:"",alg:"",p5:"",eat:"",lt:"",lsym:"",lback:"",li:[],ldc:"",lmsg:""};
+const S={mode:"stu",step:"id",pi:-1,pt:"",sym:"",md:[],fl:[],kp:"",sid:"",sx:[],tab:"alert",id:"",s:"",p:"",x:[],r:"",m:"",flt:"",nm:false,toast:"",wait:"",err:"",slow:false,flash:0,cf:false,busy:false,rmsg:"",pmsg:"",lv:0,tri:[],hd:[],hmsg:"",hdc:-1,hrc:false,mmsg:"",rem:{},ns:"",alg:"",p5:"",eat:"",lt:"",lsym:"",lback:"",li:[],ldc:"",lmsg:"",cs:null,cr:"",dq:{},cfo:"y",cfi:"n",cfw:[],cmsg:"",ccd:""};
 const $=i=>document.getElementById(i);
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const ic=n=>'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ICONS[n]||"")+'</svg>';
@@ -295,6 +318,7 @@ function listenMine(){if(unM)unM();
   if(S.wait){const o=findV(S.wait),w=nv.find(v=>v._id===S.wait);if(o&&w&&!o.dec&&w.dec)chime()}
   VM=nv;merge();paint()},e=>werr(e));
  if(!unC)unC=F.onSnapshot(F.doc(DB,"cfg","meds"),s=>{if(s.exists()){MEDS=arr((s.data()||{}).list);paint()}},()=>{});
+ if(!unCt)unCt=F.onSnapshot(F.doc(DB,"cfg","ctime"),s=>{const d=s.exists()?(s.data()||{}):{};CTIME={night:String(d.night||CTIME.night),morning:String(d.morning||CTIME.morning)};paint()},()=>{});
  if(!unP)unP=F.onSnapshot(F.doc(DB,"cfg","push"),s=>{const d=s.exists()?(s.data()||{}):{};PUSH={url:String(d.url||""),vapid:String(d.vapid||"")};paint()},()=>{});
  if(!unMp)unMp=F.onSnapshot(F.doc(DB,"cfg","map"),s=>{const d=s.exists()?(s.data()||{}):{};MAPK=String(d.key||"");SCH={lat:Number(d.slat)||0,lng:Number(d.slng)||0};paint()},()=>{});
  if(!unH)unH=F.onSnapshot(F.doc(DB,"cfg","hosp"),s=>{if(s.exists()){const d=s.data()||{};if(Array.isArray(d.list)){HOSP=d.list.map(normH).filter(h=>h.n&&h.d.length);HDATE=String(d.date||HDATE)}}paint()},()=>{})}
@@ -308,7 +332,8 @@ function listenAdmin(){unA.forEach(f=>f());unA=[];VA=[];primedA=false;seenA={};
  unA.push(F.onSnapshot(F.query(F.collection(DB,"log"),F.orderBy("ts","desc"),F.limit(1000)),s=>{LG=s.docs.map(d=>normL(d.id,d.data()||{}));paint()},e=>werr(e)));
  unA.push(F.onSnapshot(F.collection(DB,"pushTokens"),s=>{PTC=s.size;paint()},()=>{}));
  unA.push(F.onSnapshot(F.collection(DB,"roster"),s=>{const n={};s.docs.forEach(d=>{n[d.id]=String((d.data()||{}).n||"")});NM=n;RC=s.size;paint()},e=>werr(e)));
- unA.push(F.onSnapshot(F.collection(DB,"rosterPublic"),s=>{RPC=s.size;paint()},()=>{}))}
+ unA.push(F.onSnapshot(F.collection(DB,"rosterPublic"),s=>{RPC=s.size;paint()},()=>{}));
+ unA.push(F.onSnapshot(F.collection(DB,"consent"),s=>{const n={};s.docs.forEach(d=>{const x=d.data()||{};n[d.id]={ok:!!x.ok,ill:!!x.ill,iln:String(x.iln||""),w:arr(x.w),x:String(x.x||""),at:+x.at||0}});CS=n;paint()},e=>werr(e)))}
 async function connect(){
  try{
   const [ap,au,fs]=await Promise.all([import(FB+"firebase-app.js"),import(FB+"firebase-auth.js"),import(FB+"firebase-firestore.js")]);
@@ -316,7 +341,7 @@ async function connect(){
  }catch(e){LINK="err";S.err="Firebase를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.";paint();return}
  ldT=setTimeout(()=>{if(LINK!=="live"){S.slow=true;paint()}},10000);
  F.onAuthStateChanged(AU,u=>{
-  if(!u){unA.forEach(f=>f());unA=[];NM={};KM={};RC=0;RPC=0;if(unM){unM();unM=null}if(unC){unC();unC=null}LG=[];if(unP){unP();unP=null}if(unH){unH();unH=null}if(unMp){unMp();unMp=null}VA=[];VM=[];ISADM=false;merge();
+  if(!u){unA.forEach(f=>f());unA=[];NM={};KM={};RC=0;RPC=0;if(unM){unM();unM=null}if(unC){unC();unC=null}if(unCt){unCt();unCt=null}CS={};LG=[];if(unP){unP();unP=null}if(unH){unH();unH=null}if(unMp){unMp();unMp=null}VA=[];VM=[];ISADM=false;merge();
    LINK="wait";ME=null;F.signInAnonymously(AU).catch(e=>{LINK="err";S.err=errMsg(e);paint()});paint();return}
   ME=u;ISADM=!!(u.email&&ADMINS.includes(u.email.toLowerCase()));LINK="live";clearTimeout(ldT);S.slow=false;
   if(u.email&&!ISADM){F.signOut(AU);S.toast="관리자 목록에 없는 계정이에요.";render();return}
@@ -372,7 +397,16 @@ log(){const lt=logTabs(),cur=lt.find(t=>t[0]===S.lt)||lt[0],l=cur?LG.filter(cur[
  return '<div class="card"><h2>투약·물품 일지</h2><p class="note">보건 선생님이 안 계실 때 학생이 선생님께 약·물품을 받은 뒤 키오스크에 직접 남긴 기록이에요. 교무실 약 상자마다 붙은 종이 투약일지처럼 약품별로 나눠 보여요. 이름은 관리자에게만 보여요.</p>'+
  (lt.length?'<div class="chips" style="margin:10px 0">'+lt.map(t=>'<button class="chip'+(cur&&cur[0]===t[0]?" on":"")+'" data-lt="'+esc(t[0])+'">'+esc(t[0])+' <b>'+LG.filter(t[1]).length+'</b></button>').join("")+'</div>':'<p class="note">설정 탭의 약품 목록이 비어 있어요.</p>')+
  '<div class="row" style="margin:6px 0 10px"><button class="btn ghost" data-act="lcopy">이 약품 기록 시트용으로 복사</button><span class="note">'+esc(S.lmsg)+'</span></div>'+
- '<div class="scroll"><table><tr><th>학번</th><th>이름</th><th>증상</th><th>날짜</th><th>시간</th><th></th></tr>'+l.map(e=>'<tr><td>'+esc(e.id)+'</td><td>'+esc(nm(e.id))+'</td><td>'+esc(e.s)+(e.it.length>1?'<br><span class="note">같이 받은 것: '+esc(e.it.filter(x=>!cur||x!==cur[0]).join(" / "))+'</span>':'')+'</td><td>'+esc(e.t.slice(5,10).replace("-","/"))+'</td><td>'+esc(e.t.slice(11,16))+'</td><td>'+(S.ldc===e._id?'<button class="btn red" data-act="ldelyes">삭제</button>':'<button class="btn text" data-ldel="'+esc(e._id)+'">삭제</button>')+'</td></tr>').join("")+'</table></div>'+(l.length?'':'<p class="note">아직 기록이 없어요. 학생이 증상을 고른 뒤 "약을 받아요" → "담임·다른 선생님"을 누르면 여기에 바로 떠요.</p>')+'</div>'},
+ '<div class="scroll"><table><tr><th>학번</th><th>이름</th><th>증상</th><th>용량</th><th>날짜</th><th>시간</th><th></th></tr>'+l.map(e=>'<tr><td>'+esc(e.id)+'</td><td>'+esc(nm(e.id))+'</td><td>'+esc(e.s)+(e.it.length>1?'<br><span class="note">같이 받은 것: '+esc(e.it.filter(x=>!cur||x!==cur[0]).join(" / "))+'</span>':'')+'</td><td>'+esc(cur?lq(e,cur[0]):"")+'</td><td>'+esc(e.t.slice(5,10).replace("-","/"))+'</td><td>'+esc(e.t.slice(11,16))+'</td><td>'+(S.ldc===e._id?'<button class="btn red" data-act="ldelyes">삭제</button>':'<button class="btn text" data-ldel="'+esc(e._id)+'">삭제</button>')+'</td></tr>').join("")+'</table></div>'+(l.length?'':'<p class="note">아직 기록이 없어요. 학생이 증상을 고른 뒤 "약을 받아요" → "담임·다른 선생님"을 누르면 여기에 바로 떠요.</p>')+'</div>'},
+cons(){const ids=Object.keys(CS).sort(),okN=ids.filter(k=>CS[k].ok&&!CS[k].ill).length,cb=(on,act,l)=>'<button class="chip'+(on?" on":"")+'" data-act="'+act+'">'+l+'</button>';
+ return '<div class="card"><h2>보건교사 부재 시간 해열진통제 투약 동의서</h2><p class="note">보호자가 낸 동의서를 학번별로 등록해요. 학생이 키오스크에서 "담임·다른 선생님"께 해열 진통제를 받을 때, 동의한 학생이고 동의서에 적힌 시간일 때만 고를 수 있어요. 기저질환이 있다고 적힌 학생은 자동으로 막혀요. 기저질환 내용은 이 화면에만 보이고 키오스크에는 나오지 않아요. 보건 선생님께 요청할 때는 동의서와 상관없이 보건 선생님이 판단해요.</p><p style="margin:6px 0 0">등록 <b>'+ids.length+'명</b> · 키오스크에서 받을 수 있음 <b>'+okN+'명</b></p></div>'+
+ '<div class="card"><h2>적용 시간</h2><p class="note">동의서의 "야간자율학습", "등교 직후(아침)"를 학교 시간에 맞게 적어요. 예: 18:40-21:30</p><div class="row"><label style="flex:1;min-width:180px">야간자율학습<input type="text" id="ctn" value="'+esc(CTIME.night)+'"></label><label style="flex:1;min-width:180px">등교 직후(아침)<input type="text" id="ctm" value="'+esc(CTIME.morning)+'"></label></div><div class="row"><button class="btn" data-act="ctsave">저장</button></div></div>'+
+ '<div class="card"><h2>한 명 등록</h2><input type="text" id="cid" placeholder="학번 5자리" maxlength="5" inputmode="numeric"><p style="margin:12px 0 4px"><b>동의 여부</b></p><div class="chips">'+cb(S.cfo==="y","cfo_y","동의합니다")+cb(S.cfo==="n","cfo_n","동의하지 않습니다")+'</div>'+
+ '<p style="margin:12px 0 4px"><b>간 질환 등 기저질환</b></p><div class="chips">'+cb(S.cfi==="n","cfi_n","없음")+cb(S.cfi==="y","cfi_y","있음")+'</div><input type="text" id="ciln" placeholder="기저질환 내용 (있음일 때)" maxlength="60" style="margin-top:6px">'+
+ '<p style="margin:12px 0 4px"><b>적용 시간</b> <span class="note">여러 개 고를 수 있어요</span></p><div class="chips">'+["night","morning","etc"].map(k=>cb(S.cfw.includes(k),"cfw_"+k,CW[k])).join("")+'</div><input type="text" id="cx" placeholder="기타 시간 (예: 16:30-17:30)" maxlength="20" style="margin-top:6px">'+
+ '<div class="row"><button class="btn" data-act="csave">등록</button><span class="note">'+esc(S.cmsg)+'</span></div></div>'+
+ '<div class="card"><h2>여러 명 붙여 넣기</h2><p class="note">구글 폼 응답 시트나 엑셀에서 4칸을 복사해 붙여 넣어요. 한 줄에 한 명: <b>학번, 동의 여부, 기저질환, 적용 시간</b><br>예) 20702, 동의, 없음, 야자 아침<br>예) 20704, 동의, 천식, 야자<br>예) 20610, 미동의<br>적용 시간은 야자·아침 또는 16:30-17:30처럼 적어요. 이미 등록된 학번은 새 내용으로 바뀌어요.</p><textarea id="cbulk" rows="5"></textarea><div class="row"><button class="btn" data-act="cbulk">한꺼번에 등록</button><span class="note">'+esc(S.cmsg)+'</span></div></div>'+
+ '<div class="card"><h2>등록된 명단</h2><div class="scroll"><table><tr><th>학번</th><th>이름</th><th>동의</th><th>기저질환</th><th>적용 시간</th><th>키오스크</th><th>등록일</th><th></th></tr>'+ids.map(k=>{const c=CS[k],can=c.ok&&!c.ill;return '<tr><td>'+esc(k)+'</td><td>'+esc(nm(k))+'</td><td>'+(c.ok?"동의":"미동의")+'</td><td>'+(c.ill?'<b>있음</b> '+esc(c.iln):"없음")+'</td><td>'+esc(c.ok?(cWin(c)||"-"):"-")+'</td><td>'+(can?'<span class="tag">받을 수 있음</span>':'<span class="tag rf">막힘</span>')+'</td><td>'+(c.at?esc(new Date(c.at).toLocaleDateString("ko-KR")):"")+'</td><td>'+(S.ccd===k?'<button class="btn red" data-act="cdelyes">삭제</button>':'<button class="btn text" data-cdel="'+esc(k)+'">삭제</button>')+'</td></tr>'}).join("")+'</table></div>'+(ids.length?'':'<p class="note">아직 등록된 동의서가 없어요.</p>')+'</div>'+errP()},
 set(){return lockAdmin()+locAdmin()+hospAdmin()+mapAdmin()+'<div class="card"><h2>푸시 알림</h2><p>알림 받는 기기: <b>'+PTC+'대</b>'+(pushOn()?' · 이 기기 등록됨':'')+'</p><p class="note">Cloudflare 알림 서버 주소와 Firebase 웹 푸시 키를 저장하면, 학생 요청이 올 때 등록된 기기로 알림이 가요. 알림 내용에는 이름 없이 학년·반·부위·증상만 들어가요.</p><input type="text" id="purl" placeholder="알림 서버 주소 (https://….workers.dev)" value="'+esc(PUSH.url)+'" style="margin-bottom:8px"><input type="text" id="pvap" placeholder="웹 푸시 키 (Firebase 웹 푸시 인증서의 키 쌍)" value="'+esc(PUSH.vapid)+'"><div class="row"><button class="btn" data-act="psave">저장</button><button class="btn ghost" data-act="pon">이 기기로 알림 받기</button><button class="btn ghost" data-act="ptest">테스트 알림 보내기</button></div><p class="note">'+esc(S.pmsg)+'</p></div>'+
  '<div class="card"><h2>명렬표</h2><p>지금 등록된 학생: <b>'+RC+'명</b> · 학생 화면용(가린 이름) 명단: <b>'+RPC+'명</b></p>'+(RC&&RPC!==RC?'<div class="alert" style="margin:8px 0">'+ic("alert-triangle")+'<span>학생 화면용 명단이 비어 있거나 개수가 달라요. 아래 버튼을 한 번 눌러 주세요. 이걸 해야 키오스크에서 학번이 인식돼요.</span></div><div class="row" style="margin:0 0 8px"><button class="btn" data-act="rpub">학생 화면용 명단 만들기</button></div>':'')+'<p class="note">"학번,이름" 형식의 CSV 파일을 올리면 서버에 저장돼요. 같은 학번은 새 이름으로 덮어써요. 명렬표는 이 페이지 코드에 들어 있지 않아서, 로그인한 관리자만 전체를 볼 수 있어요.</p><input type="file" id="rfile" accept=".csv,text/csv,text/plain"><p class="note">'+esc(S.rmsg||"")+'</p></div>'+
  '<div class="card"><h2>약품 목록</h2><p class="note">학생이 "약을 받아요"에서 고르는 목록이에요. 보건 선생님께 요청할 때와 다른 선생님께 받고 일지에 남길 때 같은 목록을 써요. 학교가 승인한 항목만 한 줄에 하나씩 적어요. 약의 양(용량)은 앱에 적지 않아요. 아래는 예시이니 학교 목록으로 바꿔 주세요.</p><textarea id="medl" rows="6">'+esc(MEDS.join("\n"))+'</textarea><div class="row"><button class="btn" data-act="medsave">저장</button><span class="note">'+esc(S.toast)+'</span></div></div>'+errP()}
@@ -417,12 +451,14 @@ function whoView(){const tile=(act,icn,t1,t2)=>'<button class="tile" data-act="'
  tile("whot","users","담임·다른 선생님","보건 선생님이 안 계실 때 · 받은 약을 일지에 남겨요")+'</div>'+backBtn()}
 function logView(){const t=now();
  return '<p class="crumb">'+esc(S.lsym)+'</p>'+nsLine()+'<h2 class="c">어떤 약·물품을 받았나요?</h2><p class="note c">보건 선생님이 안 계실 때 다른 선생님께 받은 것을 남겨요. 종이 투약일지 대신이에요.</p>'+
- (S.alg&&S.alg!=="n"?'<div class="alert">'+ic("alert-triangle")+'<span><b>약 알레르기가 있거나 잘 모르면</b> 보건 선생님 확인 없이 먹는 약은 받지 않아요. 파스·밴드 같은 물품만 받을 수 있어요.</span></div>':'')+
- '<div class="chips" style="justify-content:center">'+(MEDS.length?MEDS.map((x,i)=>'<button class="chip'+(S.li.indexOf(x)>-1?" on":"")+'" data-li="'+i+'"'+(chipOff(x,true)?' style="opacity:.4;text-decoration:line-through"':'')+'>'+esc(x)+'</button>').join(""):'<span class="note">등록된 약품이 없어요.</span>')+'</div>'+painQ(S.li)+
- '<div class="card" style="max-width:420px;margin:14px auto 10px;line-height:2">'+[["학번",esc(S.sid)+' ('+esc(snm(S.sid))+')'],["증상",'<b>'+esc(S.lsym)+'</b>'],["약품",S.li.length?'<b>'+esc(S.li.join(", "))+'</b>':'<span class="note">위에서 골라요</span>'],["날짜·시간",esc(t.slice(5,10).replace("-","/"))+' '+esc(t.slice(11,16))]].map(r=>'<div style="display:flex;gap:12px"><span class="note" style="width:80px;flex:none">'+r[0]+'</span><span>'+r[1]+'</span></div>').join("")+'</div>'+
+ (S.alg&&S.alg!=="n"?'<div class="alert">'+ic("alert-triangle")+'<span><b>약 알레르기가 있거나 잘 모르면</b> 보건 선생님 확인 없이 먹는 약은 받지 않아요. 파스·밴드 같은 물품만 받을 수 있어요.</span></div>':consLine())+
+ '<div class="chips" style="justify-content:center">'+(MEDS.length?MEDS.map((x,i)=>'<button class="chip'+(S.li.indexOf(x)>-1?" on":"")+'" data-li="'+i+'"'+(chipOff(x,true)?' style="opacity:.4;text-decoration:line-through"':'')+'>'+esc(x)+'</button>').join(""):'<span class="note">등록된 약품이 없어요.</span>')+'</div>'+painQ(S.li,true)+doseBlock()+
+ '<div class="card" style="max-width:420px;margin:14px auto 10px;line-height:2">'+[["학번",esc(S.sid)+' ('+esc(snm(S.sid))+')'],["증상",'<b>'+esc(S.lsym)+'</b>'],["약품",S.li.length?'<b>'+esc(liTxt())+'</b>':'<span class="note">위에서 골라요</span>'],["날짜·시간",esc(t.slice(5,10).replace("-","/"))+' '+esc(t.slice(11,16))]].map(r=>'<div style="display:flex;gap:12px"><span class="note" style="width:80px;flex:none">'+r[0]+'</span><span>'+r[1]+'</span></div>').join("")+'</div>'+
  '<p class="note c"><b>약은 꼭 선생님께 직접 받아요.</b> 오늘 먹은 약과 알레르기를 선생님께 먼저 말해요.</p>'+
  '<div class="row" style="justify-content:center;margin-top:10px"><button class="btn" data-act="logsave">일지에 적기</button></div><p class="note c">'+esc(S.toast)+'</p>'+backBtn()}
-function logOkView(){return '<div class="card ans c"><h2>'+ic("circle-check")+' 일지에 적었어요</h2><p style="margin:0">'+esc(S.lsym)+' · '+esc(S.li.join(", "))+'</p></div><p class="note c">다른 약을 또 먹기 전에는 꼭 선생님께 먼저 말해요.<br>계속 아프거나 더 심해지면 "새로 아파요"로 선생님께 알려요.</p><div class="row" style="justify-content:center"><button class="btn" data-act="home">처음으로</button><button class="btn ghost" data-act="newsym">새로 아파요</button></div>'}
+function doseBlock(){const o=S.li.filter(isOral);if(!o.length)return "";return '<div class="card c" style="margin-top:14px"><p class="note" style="margin:0 0 4px">받은 양을 골라요 (선생님이 준 만큼)</p>'+o.map(m=>'<div style="margin:8px 0"><p style="margin:0 0 6px"><b>'+esc(m)+'</b></p><div class="chips" style="justify-content:center">'+DOSE.map(x=>'<button class="chip'+((S.dq||{})[m]===x?" on":"")+'" data-dq="'+esc(m)+'|'+x+'">'+x+'</button>').join("")+'</div></div>').join("")+'</div>'}
+const liTxt=()=>S.li.map(m=>m+((S.dq||{})[m]&&isOral(m)?" "+S.dq[m]:"")).join(", ");
+function logOkView(){return '<div class="card ans c"><h2>'+ic("circle-check")+' 일지에 적었어요</h2><p style="margin:0">'+esc(S.lsym)+' · '+esc(liTxt())+'</p></div><p class="note c">다른 약을 또 먹기 전에는 꼭 선생님께 먼저 말해요.<br>계속 아프거나 더 심해지면 "새로 아파요"로 선생님께 알려요.</p><div class="row" style="justify-content:center"><button class="btn" data-act="home">처음으로</button><button class="btn ghost" data-act="newsym">새로 아파요</button></div>'}
 const logBtn=()=>'<button class="btn ghost" data-act="log">'+ic("pill")+' 약을 받아요</button>';
 function saveHosp(msg){HDATE=today();F.setDoc(F.doc(DB,"cfg","hosp"),{list:HOSP,date:HDATE}).then(()=>{S.hmsg=msg;paint()},werr)}
 
@@ -507,6 +543,15 @@ const mask=n=>{n=String(n||"");if(!n||n.includes("○"))return n;const a=[...n];
 let KM={};
 const snm=id=>KM[id]||mask(NM[id]||"");
 async function lookup(sid){if(KM[sid])return KM[sid];if(LINK!=="live")throw new Error("wait");const s=await F.getDoc(F.doc(DB,"rosterPublic",sid));if(!s.exists())return "";const n=mask(String((s.data()||{}).m||""));if(n)KM[sid]=n;return n}
+/* 투약 동의서 저장: 관리자용(consent)과 키오스크용(consentPublic, 줄 수 있는지·시간만)을 함께 써요 */
+async function saveCons(rows){const at=Date.now();for(let i=0;i<rows.length;i+=200){const b=F.writeBatch(DB);rows.slice(i,i+200).forEach(r=>{b.set(F.doc(DB,"consent",r.id),{ok:r.ok,ill:r.ill,iln:r.iln.slice(0,60),w:r.w,x:r.x,at});b.set(F.doc(DB,"consentPublic",r.id),{ok:r.ok&&!r.ill,w:r.w,x:r.x})});await b.commit()}}
+function parseCons(txt){const rows=[],bad=[];String(txt).split(/\r?\n/).forEach(line=>{const L=line.trim();if(!L)return;let c=L.includes("\t")?L.split("\t"):L.split(",");if(!L.includes("\t")&&c.length>4)c=c.slice(0,3).concat([c.slice(3).join(",")]);c=c.map(s=>s.trim());
+ const id=(c[0]||"").replace(/\D/g,"");if(!/^\d{5}$/.test(id)){if(!/학번/.test(L))bad.push(L.slice(0,20));return}
+ const o=c[1]||"",ok=!/미동의|비동의|동의\s*하지|동의\s*안|않|^x$|^n$|^no$|^아니/i.test(o)&&/동의|^o$|^y$|^yes$|^예/i.test(o);
+ const il=c[2]||"",ill=!!il&&!/^(없음|없다|무|-|x|no|n|아니요|해당\s*없음)$/i.test(il);
+ const tt=c[3]||"",w=[],m=tt.match(/\d{1,2}:\d{2}\s*[-~]\s*\d{1,2}:\d{2}/);if(/야자|야간/.test(tt))w.push("night");if(/아침|등교/.test(tt))w.push("morning");if(m)w.push("etc");
+ if(ok&&!w.length){bad.push(L.slice(0,20)+" (적용 시간 없음)");return}
+ rows.push({id,ok,ill,iln:ill?il:"",w:ok?w:[],x:ok&&m?m[0].replace(/\s/g,""):""})});return{rows,bad}}
 async function buildPublic(rows){for(let i=0;i<rows.length;i+=200){const b=F.writeBatch(DB);rows.slice(i,i+200).forEach(r=>{b.set(F.doc(DB,"roster",r[0]),{n:r[1]});b.set(F.doc(DB,"rosterPublic",r[0]),{m:mask(r[1])})});await b.commit()}}
 async function uploadRoster(file){let t=await file.text();t=t.replace(/^﻿/,"");const rows=[];t.split(/\r?\n/).forEach(l=>{const m=l.match(/^\s*"?(\d{5})"?\s*[,\t]\s*"?([^",\t]+?)"?\s*(?:[,\t].*)?$/);if(m)rows.push([m[1],m[2].trim()])});
  if(!rows.length){S.rmsg="학번,이름 줄을 찾지 못했어요. 파일 형식을 확인해 주세요.";paint();return}
@@ -543,7 +588,7 @@ async function testPush(){if(!purl()){S.pmsg="알림 서버 주소가 없어요.
  catch(e){S.pmsg="알림 서버에 연결하지 못했어요. 주소를 확인해 주세요."}paint()}
 
 /* ---- 누르기 ---- */
-document.addEventListener("click",e=>{unlock();const t=e.target.closest("[data-tab],[data-k],[data-pid],[data-act],[data-n],[data-pt],[data-ss],[data-tx],[data-ack],[data-md],[data-fl],[data-dec],[data-tri],[data-hdp],[data-hdel],[data-loc],[data-ldel],[data-li],[data-lt],[data-ns],[data-alg],[data-pq]");if(!t)return;const d=t.dataset,a=d.act,y=window.scrollY;let v,z,p;
+document.addEventListener("click",e=>{unlock();const t=e.target.closest("[data-tab],[data-k],[data-pid],[data-act],[data-n],[data-pt],[data-ss],[data-tx],[data-ack],[data-md],[data-fl],[data-dec],[data-tri],[data-hdp],[data-hdel],[data-loc],[data-ldel],[data-li],[data-lt],[data-ns],[data-alg],[data-pq],[data-dq],[data-cdel]");if(!t)return;const d=t.dataset,a=d.act,y=window.scrollY;let v,z,p;
  if(d.tab){S.tab=d.tab;S.toast="";render();window.scrollTo(0,0);return}
  if(d.pid){S.id=S.id===d.pid?"":d.pid;const q=$("q").value;S.m=$("memo")?$("memo").value:S.m;render();$("q").value=q;$("res").innerHTML=picks(q.trim());window.scrollTo(0,y);return}
  if(d.k){const i=+d.i;S.m=$("memo")?$("memo").value:S.m;const qq=$("q")?$("q").value:"";
@@ -580,21 +625,36 @@ document.addEventListener("click",e=>{unlock();const t=e.target.closest("[data-t
  if(a==="ldelyes"){const id=S.ldc;S.ldc="";F.deleteDoc(F.doc(DB,"log",id)).then(()=>{S.lmsg="기록 1건을 삭제했어요.";paint()},werr);return}
  if(a==="log"){const wv=S.mode==="wait"?findV(S.wait):null,pt=wv?wv.part:S.pt,sy=wv?wv.s:S.sym;if(!sy)return;
   if(wv){S.pt=wv.part;S.sym=wv.s;S.sx=wv.x.filter(x=>x!==NONE)}
-  Object.assign(S,{lback:wv?"wait":"tx",lsym:[pt,sy].filter(Boolean).join(" · ").slice(0,40),mode:"stu",step:"alg",alg:"",p5:"",eat:"",toast:""});render();window.scrollTo(0,0);return}
+  Object.assign(S,{lback:wv?"wait":"tx",lsym:[pt,sy].filter(Boolean).join(" · ").slice(0,40),mode:"stu",step:"alg",alg:"",p5:"",eat:"",cr:"",dq:{},cs:null,toast:""});render();window.scrollTo(0,0);return}
  if(d.ns!==undefined){S.ns=d.ns;S.toast="";S.step=d.ns==="in"?"nsin":(myReq(S.sid).length?"my":"part");render();window.scrollTo(0,0);return}
  if(d.alg!==undefined){S.alg=d.alg;const nf=d.alg!=="n"?["알레르기가 있어요"]:[];
-  if(S.ns==="brief")Object.assign(S,{step:"med",md:[],fl:nf});else if(S.ns==="out")Object.assign(S,{step:"log",li:[]});else S.step="who";S.toast="";render();window.scrollTo(0,0);return}
- if(d.pq!==undefined){const [k,val]=d.pq.split(":");S[k]=val;if(painBlocked()){S.md=S.md.filter(x=>!isPainM(x));S.li=S.li.filter(x=>!isPainM(x))}S.toast="";paint();return}
+  if(S.ns==="brief")Object.assign(S,{step:"med",md:[],fl:nf});else if(S.ns==="out"){Object.assign(S,{step:"log",li:[],dq:{},cr:""});loadCons()}else S.step="who";S.toast="";render();window.scrollTo(0,0);return}
+ if(d.pq!==undefined){const [k,val]=d.pq.split(":");S[k]=val;const lg=S.step==="log";if(painBlocked(lg)||(lg&&S.cr==="y")){S.md=S.md.filter(x=>!isPainM(x));S.li=S.li.filter(x=>!isPainM(x))}S.toast="";paint();return}
+ if(d.dq!==undefined){const [m,x]=d.dq.split("|");S.dq=Object.assign({},S.dq,{[m]:x});S.toast="";paint();return}
  if(a==="whon"){Object.assign(S,{step:"med",md:[],fl:S.alg&&S.alg!=="n"?["알레르기가 있어요"]:[],toast:""});render();window.scrollTo(0,0);return}
- if(a==="whot"){Object.assign(S,{step:"log",li:[],toast:""});render();window.scrollTo(0,0);return}
- if(d.li!==undefined){z=MEDS[+d.li];if(z===undefined)return;if(chipOff(z,true)){S.toast=isPainM(z)&&painBlocked()?"지금은 해열 진통제를 받을 수 없어요. 선생님께 말해요.":"약 알레르기가 있거나 잘 모르면 먹는 약은 받지 않아요.";paint();return}p=S.li.indexOf(z);p>-1?S.li.splice(p,1):S.li.push(z);S.toast="";paint();return}
+ if(a==="whot"){Object.assign(S,{step:"log",li:[],dq:{},cr:"",toast:""});loadCons();render();window.scrollTo(0,0);return}
+ if(d.li!==undefined){z=MEDS[+d.li];if(z===undefined)return;if(chipOff(z,true)){S.toast=isOral(z)&&S.alg&&S.alg!=="n"?"약 알레르기가 있거나 잘 모르면 먹는 약은 받지 않아요.":isPainM(z)&&!consOK()&&!painBlocked(true)&&S.cr!=="y"?"보호자 투약 동의서 확인이 안 돼서 해열 진통제는 받을 수 없어요. 선생님께 말해요.":"지금은 해열 진통제를 받을 수 없어요. 선생님께 말해요.";paint();return}p=S.li.indexOf(z);p>-1?S.li.splice(p,1):S.li.push(z);S.toast="";paint();return}
  if(a==="logsave"){if(!S.li.length){S.toast="받은 약·물품을 골라 주세요.";paint();return}
-  if(S.li.some(isPainM)&&(!S.p5||!S.eat)){S.toast="해열 진통제 확인 질문 2개에 답해 주세요.";paint();return}
+  if(S.li.some(isPainM)&&(!S.p5||!S.eat||!S.cr)){S.toast="해열 진통제 확인 질문 3개에 답해 주세요.";paint();return}
+  if(S.li.some(isPainM)&&(!consOK()||painBlocked(true)||S.cr==="y")){S.li=S.li.filter(x=>!isPainM(x));S.toast="해열 진통제는 받을 수 없어서 목록에서 뺐어요.";paint();return}
+  const nd=S.li.filter(isOral).filter(m=>!(S.dq||{})[m]);if(nd.length){S.toast="받은 양을 골라 주세요: "+nd.join(", ");paint();return}
   if(LINK!=="live"||!ME){S.toast="서버에 연결하는 중이에요. 잠시 뒤 다시 눌러 주세요.";paint();return}
-  const e={ts:Date.now(),t:now(),day:today(),id:S.sid,uid:ME.uid,s:S.lsym,it:S.li.slice(0,10).map(x=>x.slice(0,40))};S.toast="저장하는 중…";paint();
+  const e={ts:Date.now(),t:now(),day:today(),id:S.sid,uid:ME.uid,s:S.lsym,it:S.li.slice(0,10).map(x=>x.slice(0,40)),q:S.li.slice(0,10).map(m=>isOral(m)?String((S.dq||{})[m]||""):"")};S.toast="저장하는 중…";paint();
   F.setDoc(F.doc(DB,"log",uid()),e).then(()=>{S.step="logok";S.toast="";render();window.scrollTo(0,0)},er=>{S.toast=errMsg(er);paint()});return}
+ if(a&&/^cf[oiw]_/.test(a)){const k=a.slice(0,3),v=a.slice(4);if(k==="cfw"){S.cfw=S.cfw.includes(v)?S.cfw.filter(x=>x!==v):S.cfw.concat([v])}else S[k]=v;S.cmsg="";paint();return}
+ if(a==="ctsave"){const n=($("ctn").value||"").trim(),m=($("ctm").value||"").trim(),okR=r=>/^\d{1,2}:\d{2}\s*[-~]\s*\d{1,2}:\d{2}$/.test(r);if(!okR(n)||!okR(m)){S.cmsg="시간은 18:40-21:30처럼 적어 주세요.";paint();return}
+  F.setDoc(F.doc(DB,"cfg","ctime"),{night:n,morning:m}).then(()=>{S.cmsg="적용 시간을 저장했어요.";paint()},werr);return}
+ if(a==="csave"){const id=($("cid").value||"").trim(),x=($("cx").value||"").trim(),iln=($("ciln").value||"").trim(),w=S.cfw.slice(),ok=S.cfo==="y",ill=S.cfi==="y";
+  if(!/^\d{5}$/.test(id)){S.cmsg="학번 5자리를 적어 주세요.";paint();return}
+  if(ok&&!w.length){S.cmsg="적용 시간을 하나 이상 골라 주세요.";paint();return}
+  if(w.includes("etc")&&!/^\d{1,2}:\d{2}\s*[-~]\s*\d{1,2}:\d{2}$/.test(x)){S.cmsg="기타 시간을 16:30-17:30처럼 적어 주세요.";paint();return}
+  saveCons([{id,ok,ill,iln:ill?iln:"",w:ok?w:[],x:ok&&w.includes("etc")?x:""}]).then(()=>{["cid","cx","ciln"].forEach(i=>{$(i).value=""});Object.assign(S,{cfo:"y",cfi:"n",cfw:[],cmsg:id+" 학생 동의서를 등록했어요."});paint()},e=>{S.cmsg=errMsg(e);paint()});return}
+ if(a==="cbulk"){const r=parseCons(($("cbulk").value||""));if(!r.rows.length){S.cmsg="등록할 줄을 찾지 못했어요. 학번 5자리로 시작하는 줄인지 확인해 주세요.";paint();return}
+  saveCons(r.rows).then(()=>{$("cbulk").value="";S.cmsg=r.rows.length+"명을 등록했어요."+(r.bad.length?" 건너뛴 줄: "+r.bad.slice(0,5).join(" / "):"");paint()},e=>{S.cmsg=errMsg(e);paint()});return}
+ if(d.cdel!==undefined){S.ccd=S.ccd===d.cdel?"":d.cdel;paint();return}
+ if(a==="cdelyes"){const k=S.ccd;S.ccd="";Promise.all([F.deleteDoc(F.doc(DB,"consent",k)),F.deleteDoc(F.doc(DB,"consentPublic",k))]).then(()=>{S.cmsg=k+" 학생 동의서를 지웠어요.";paint()},werr);return}
  if(d.lt!==undefined){S.lt=d.lt;S.ldc="";S.lmsg="";paint();return}
- if(a==="lcopy"){const lt=logTabs(),cur=lt.find(t=>t[0]===S.lt)||lt[0];if(!cur)return;const rows=LG.filter(cur[1]).sort((x,y)=>x.ts-y.ts).map(e=>[e.id,nm(e.id),e.s,e.t.slice(0,10),e.t.slice(11,16)].join("\t"));copy([cur[0]].concat(["학번\t이름\t증상\t날짜\t시간"],rows).join("\n"));return}
+ if(a==="lcopy"){const lt=logTabs(),cur=lt.find(t=>t[0]===S.lt)||lt[0];if(!cur)return;const rows=LG.filter(cur[1]).sort((x,y)=>x.ts-y.ts).map(e=>[e.id,nm(e.id),e.s,lq(e,cur[0]),e.t.slice(0,10),e.t.slice(11,16)].join("\t"));copy([cur[0]].concat(["학번\t이름\t증상\t용량\t날짜\t시간"],rows).join("\n"));return}
  if(d.tri!==undefined){z=RED[+d.tri];p=S.tri.indexOf(z);p>-1?S.tri.splice(p,1):S.tri.push(z);paint();return}
  if(a==="lvred"||a==="lvok"||a==="lvback"){const sv=findV(S.wait);
   if(a==="lvred"&&!S.tri.length)return;
